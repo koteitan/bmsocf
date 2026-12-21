@@ -1,0 +1,226 @@
+import Mathlib.SetTheory.Cardinal.Regular
+
+/-! Least Bachmann–Howard collapse for a well-ordered set of arguments.
+'need' is zero for empty support, otherwise the successor of its maximum. -/
+open Ordinal Cardinal
+noncomputable section
+namespace Collapse
+abbrev O := Ordinal.{0}
+abbrev SmallOrd := {a : O // a < ω₁}
+
+structure Data (H : Type*) [LinearOrder H] where
+  need : H → O
+  small : ∀ t, need t < ω₁
+  shape : ∀ t, need t = 0 ∨ ∃ a, need t = Order.succ a
+  sparse : ∀ b : SmallOrd, Countable {s // need s ≤ b.val}
+
+namespace Data
+variable {H : Type*} [LinearOrder H] (D : Data H)
+
+def Closed (t : H) (f : ∀ s, s < t → SmallOrd) (b : O) : Prop :=
+  D.need t ≤ b ∧ ∀ s (st : s < t), D.need s ≤ b → (f s st).val < b
+
+private theorem succSmall (a : SmallOrd) : Order.succ a.val < ω₁ := by
+  have h : Order.IsSuccLimit (ω₁ : O) := by
+    rw [← Cardinal.ord_aleph]
+    exact Cardinal.isSuccLimit_ord (by simp)
+  exact h.succ_lt a.property
+
+private theorem existsClosed (t : H) (f : ∀ s, s < t → SmallOrd) :
+    ∃ b : SmallOrd, D.Closed t f b.val := by
+  classical
+  let I (b : SmallOrd) := {s // D.need s ≤ b.val}
+  let F (b : SmallOrd) (s : I b) : O :=
+    if h : s.val < t then Order.succ (f s.val h).val else 0
+  have smallF (b : SmallOrd) : (⨆ s, F b s) < ω₁ := by
+    letI : Countable (I b) := D.sparse b
+    apply Ordinal.iSup_lt_omega_one
+    intro s
+    unfold F
+    split
+    · exact succSmall _
+    · exact Ordinal.omega_pos 1
+  let next (b : SmallOrd) : SmallOrd := ⟨⨆ s, F b s, smallF b⟩
+  let u : ℕ → SmallOrd := Nat.rec ⟨D.need t,D.small t⟩ (fun _ b => next b)
+  let B := ⨆ n, (u n).val
+  refine ⟨⟨B,Ordinal.iSup_lt_omega_one (fun n => (u n).property)⟩,
+    Ordinal.le_iSup (fun n => (u n).val) 0, ?_⟩
+  intro s st hs
+  change D.need s ≤ B at hs
+  have hit : ∃ n, D.need s ≤ (u n).val := by
+    rcases D.shape s with z | ⟨a,eq⟩
+    · exact ⟨0,z.symm ▸ (show (0 : O) ≤ (u 0).val from bot_le)⟩
+    rw [eq,Order.succ_le_iff] at hs
+    obtain ⟨n,hn⟩ := Ordinal.lt_iSup_iff.mp hs
+    exact ⟨n,eq.symm ▸ Order.succ_le_iff.mpr hn⟩
+  obtain ⟨n,hn⟩ := hit
+  letI : Countable (I (u n)) := D.sparse _
+  have below : F (u n) ⟨s,hn⟩ ≤ (u (n+1)).val :=
+    Ordinal.le_iSup (F (u n)) ⟨s,hn⟩
+  simp only [F,dif_pos st,Order.succ_le_iff] at below
+  exact below.trans_le (Ordinal.le_iSup (fun n => (u n).val) (n+1))
+
+private def stage (t : H) (f : ∀ s, s < t → SmallOrd) : SmallOrd :=
+  wellFounded_lt.min {b | D.Closed t f b.val} (D.existsClosed t f)
+
+variable [WellFoundedLT H]
+
+def psi (t : H) : SmallOrd :=
+  wellFounded_lt.fix (C := fun _ : H => SmallOrd) D.stage t
+
+theorem closed (t : H) : D.Closed t (fun s _ => D.psi s) (D.psi t).val := by
+  unfold psi
+  rw [WellFounded.fix_eq]
+  exact wellFounded_lt.min_mem {b : SmallOrd | D.Closed t (fun s _ => D.psi s) b.val} (D.existsClosed t _)
+
+theorem least (t : H) (b : SmallOrd) (ok : D.Closed t (fun s _ => D.psi s) b.val) :
+    D.psi t ≤ b := by
+  unfold psi
+  rw [WellFounded.fix_eq]
+  exact le_of_not_gt (wellFounded_lt.not_lt_min
+    {c : SmallOrd | D.Closed t (fun s _ => D.psi s) c.val} (x := b) ok)
+
+theorem compare (s t : H) :
+    D.psi s < D.psi t ↔
+      (s < t ∧ D.need s ≤ (D.psi t).val) ∨ (D.psi s).val < D.need t := by
+  constructor
+  · intro lt
+    by_cases a : s < t
+    · exact .inl ⟨a,(D.closed s).1.trans (le_of_lt lt)⟩
+    right
+    by_contra! b
+    rcases (le_of_not_gt a).eq_or_lt with e | ts
+    · exact (lt_irrefl _ (e ▸ lt : D.psi t < D.psi t))
+    exact (lt_asymm lt ((D.closed s).2 t ts b))
+  · rintro (⟨st,hs⟩ | ht)
+    · exact (D.closed t).2 s st hs
+    · exact (show (D.psi s).val < (D.psi t).val from ht.trans_le (D.closed t).1)
+
+theorem injective : Function.Injective D.psi := by
+  have ne {s t : H} (st : s < t) (eq : D.psi s = D.psi t) : False := by
+    have h := (D.closed t).2 s st (eq ▸ (D.closed s).1)
+    exact lt_irrefl _ (show (D.psi t).val < (D.psi t).val from eq ▸ h)
+  intro s t eq
+  exact (lt_trichotomy s t).elim (fun h => (ne h eq).elim)
+    (fun h => h.resolve_right (fun gt => ne gt eq.symm))
+
+/-- Every ordinal below a support-free marker has an earlier name. -/
+theorem noGap (t : H) (zero : D.need t = 0) (a : SmallOrd) (lt : a < D.psi t) :
+    ∃ s, s < t ∧ D.psi s = a := by
+  let S := {s | s ≤ t ∧ D.need s ≤ a.val ∧ a ≤ D.psi s}
+  have ne : S.Nonempty := ⟨t,le_rfl,by rw [zero]; exact bot_le,lt.le⟩
+  obtain ⟨s,⟨st,b,c⟩,leastS⟩ := wellFounded_lt.has_min S ne
+  have eq : D.psi s = a := by
+    refine le_antisymm (D.least s a ⟨b,?_⟩) c
+    intro r rs hr
+    exact lt_of_not_ge (fun ge => leastS r ⟨rs.le.trans st,hr,ge⟩ rs)
+  exact ⟨s,st.lt_of_ne (by rintro rfl; exact lt.ne eq.symm),eq⟩
+
+/-- Continuity at a support-free limit of support-free markers. -/
+theorem limit (top : H) (z : D.need top = 0) (r : ℕ → H)
+    (hr : ∀ i, r i < top) (zr : ∀ i, D.need (r i) = 0)
+    (mono : StrictMono r) (cof : ∀ s, s < top → ∃ i, s < r i) :
+    (D.psi top).val = ⨆ i, (D.psi (r i)).val := by
+  let b : SmallOrd := ⟨⨆ i, (D.psi (r i)).val,
+    Ordinal.iSup_lt_omega_one (fun i => (D.psi (r i)).property)⟩
+  have le (i) : (D.psi (r i)).val ≤ b.val :=
+    Ordinal.le_iSup (fun i => (D.psi (r i)).val) i
+  refine le_antisymm ?_ (Ordinal.iSup_le fun i =>
+    ((D.closed top).2 _ (hr i) (by rw [zr]; exact bot_le)).le)
+  apply D.least top b
+  refine ⟨by rw [z]; exact bot_le,?_⟩
+  intro s st sb
+  obtain ⟨i,si⟩ := cof s st
+  have hit : ∃ j, D.need s ≤ (D.psi (r j)).val := by
+    rcases D.shape s with e | ⟨a,e⟩
+    · exact ⟨0,by rw [e]; exact bot_le⟩
+    rw [e,Order.succ_le_iff] at sb
+    obtain ⟨j,hj⟩ := Ordinal.lt_iSup_iff.mp sb
+    exact ⟨j,by rw [e]; exact Order.succ_le_iff.mpr hj⟩
+  obtain ⟨j,hj⟩ := hit
+  let n := max i j + 1
+  have jn : r j < r n := mono (Nat.lt_succ_of_le (le_max_right i j))
+  have sn : s < r n := si.trans (mono (Nat.lt_succ_of_le (le_max_left i j)))
+  have dn := (D.closed (r n)).2 _ jn (by rw [zr]; exact bot_le)
+  exact ((D.closed (r n)).2 s sn (hj.trans dn.le)).trans_le (le n)
+
+end Data
+/-- Extensions precede their prefixes. Equal letters are compared by
+syntactic equality even when the letter relation is only well-founded. -/
+def KB {L : Type*} (r : L → L → Prop) : List L → List L → Prop
+  | [], _ => False
+  | _ :: _, [] => True
+  | a :: u, b :: v => r a b ∨ (a = b ∧ KB r u v)
+
+/-- Restrict to paths for which every letter decreases a state.
+A separate initial state can be adjoined above the diagrams. -/
+def Path {L S : Type*} (r : S → S → Prop) (read : L → S) (s : S) : List L → Prop
+  | [] => True
+  | a :: u => r (read a) s ∧ Path r read (read a) u
+
+theorem kb_min {L S : Type*} {r : S → S → Prop} {l : L → L → Prop}
+    (wr : WellFounded r) (wl : WellFounded l) (read : L → S) (s : S)
+    (P : Set (List L)) (ok : ∀ p ∈ P, Path r read s p) (ne : P.Nonempty) :
+    ∃ p ∈ P, ∀ q ∈ P, ¬KB l q p := by
+  induction s using wr.induction generalizing P with
+  | h s ih =>
+    let A := {a | ∃ u, a :: u ∈ P}
+    by_cases existsA : A.Nonempty
+    · obtain ⟨a,⟨u,hu⟩,first⟩ := wl.has_min A existsA
+      have smaller : r (read a) s := (show _ ∧ _ from ok _ hu).1
+      obtain ⟨v,hv,least⟩ := ih (read a) smaller {v | a :: v ∈ P}
+        (fun v h => (show _ ∧ _ from ok _ h).2) ⟨u,hu⟩
+      refine ⟨a :: v,hv,?_⟩
+      rintro (_ | ⟨b,w⟩) h before
+      · exact before
+      rcases before with lt | ⟨rfl,lt⟩
+      · exact first b ⟨w,h⟩ lt
+      · exact least w h lt
+    · have empty (u) (hu : u ∈ P) : u = [] := by
+        cases u with
+        | nil => rfl
+        | cons a v => exact (existsA ⟨a,v,hu⟩).elim
+      obtain ⟨u,hu⟩ := ne
+      refine ⟨u,hu,fun v hv => ?_⟩
+      rw [empty v hv]
+      simp [KB]
+
+
+/-- Abstract induction used in the upper bound. No linearity of the
+term comparison is needed. The premise 'preserves' concerns only heads
+whose immediate subterms lie in a well-founded set. -/
+theorem terms_wf {T : Type*} (sub head lt : T → T → Prop)
+    (finite : WellFounded sub)
+    (preserves : ∀ A : T → Prop, WellFounded (fun a b : Subtype A => lt a.val b.val) →
+      WellFounded (fun x y : {t // ∀ a, sub a t → A a} => head x.val y.val))
+    (rule : ∀ x y, lt x y →
+      (head x y ∧ ∀ a, sub a x → lt a y) ∨ (∃ b, sub b y ∧ (x = b ∨ lt x b))) :
+    WellFounded lt := by
+  let A := Acc lt
+  have good : WellFounded (fun a b : Subtype A => lt a.val b.val) := by
+    constructor
+    intro x
+    obtain ⟨x,hx⟩ := x
+    induction hx with
+    | intro a _ ih =>
+      exact Acc.intro _ (fun y h => ih y.val h)
+  let B (t : T) := ∀ a, sub a t → A a
+  have step (y : Subtype B) : A y.val := by
+    induction y using (preserves A good).induction with
+    | h y outer =>
+      constructor
+      intro x xy
+      induction x using finite.induction with
+      | h x inner =>
+        rcases rule x y.val xy with ⟨h,sm⟩ | ⟨b,by',e | e⟩
+        · exact outer ⟨x,fun a ax => inner a ax (sm a ax)⟩ h
+        · exact e.symm ▸ y.property b by'
+        · exact (y.property b by').inv e
+  exact ⟨fun t => finite.induction (C := A) t (fun x ih => step ⟨x,ih⟩)⟩
+
+end Collapse
+#print axioms Collapse.Data.compare
+#print axioms Collapse.Data.noGap
+#print axioms Collapse.Data.limit
+#print axioms Collapse.terms_wf
+#print axioms Collapse.kb_min
