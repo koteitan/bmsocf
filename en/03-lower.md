@@ -4,9 +4,11 @@
 
 [Overview](../README.md) | [Definitions and the collapsing function](01-def.md) | [Upper bound](02-upper.md)
 
-This is where BM4 expansion first enters. We mark the ancestor relation obtained by iterating the parent relation in Koteitan’s mathematical definition of Bashicu matrices. We allow every proper expansion at a natural number, independently of the activation function used to define large numbers. We compare order types using [GeneratedArray](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Source/Foundation/BMS/WellFoundedness.lean) with zero rows removed and the relation `GeneratedStrictDescent`.
+This is where BM4 expansion first enters. We allow every proper expansion at a natural number, independently of the activation function used to define large numbers. We compare order types using [GeneratedArray](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Source/Foundation/BMS/WellFoundedness.lean) with zero rows removed and the relation `GeneratedStrictDescent`.
 
-Fix a row bound $`h`$. For a matrix $`M`$ within this bound, let $`D_h(M)`$ record the column order and the ancestor marks at each layer. Expansion never increases the row count. For every proper expansion, [expansionAccepted](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/StandardCertificate.lean) supplies a proof of
+For a matrix $`M`$ with at most $`h`$ rows, take its columns from left to right as the points of the diagram $`D_h(M)`$. The set $`A_k(D_h(M))`$ of initial edges in [§1](01-def.md#diagrams-and-initial-assumptions) consists of all pairs $`(i,j)`$ for which starting at column $`j`$ and following the parent in row $`k`$ one or more times leads to column $`i`$. We use Koteitan’s mathematical definition of Bashicu matrices for the parent relation. Rows and columns start at 0. Missing rows have no initial edges.
+
+Expansion never increases the row count. For every proper expansion, [expansionAccepted](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/StandardCertificate.lean) supplies a proof of
 
 ```math
 D_h(M[n]) \lt_h D_h(M)

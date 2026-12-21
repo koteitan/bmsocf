@@ -19,7 +19,7 @@ A(\bot) &= 0, \qquad A(t)=E(t).
 \end{aligned}
 ```
 
-$`E`$는 단사이며 적법한 항의 부호는 정확히 `Codes.Active h`를 만족하는 수다. 항의 비교, 단어의 비교, 단어에 적힌 모든 값이 주어진 항보다 작은지의 검사를 동시에 수행한다. 각 재귀 호출에서 두 입력 부호의 합이 줄어든다. 따라서 이 합이 작은 순서대로 계산한 표를 참조할 수 있다. [1절](01-def.md)의 증명서 검사를 포함해 적법성 판정과 비교는 원시 재귀적이다.
+$`E`$는 단사이며 적법한 항의 부호는 정확히 `Codes.Active h`를 만족하는 수다. 항의 비교, 단어의 비교, 단어에 적힌 모든 값이 주어진 항보다 작은지의 검사를 동시에 수행한다. 각 재귀 호출에서 두 입력 부호의 합이 줄어든다. 따라서 이 합이 작은 순서대로 계산한 표를 참조할 수 있다. [부록](01-def.md#하강-증명의-부호화)의 증명서 검사를 포함해 적법성 판정과 비교는 원시 재귀적이다.
 
 적법한 항의 부호가 아닌 수를 자연수 순서로 앞에 놓고, 그 뒤에 적법한 항의 부호를 [4절](01-def.md)의 순서로 놓는다. 이 비교를 $`R_h`$라 하자. 빈칸을 나타내는 0은 모든 적법한 항보다 작다. 단어 중간에서는 남은 단어와 함께 직전 도식의 부호도 가지고 다닌다. 단어의 처음과 중간에서 같은 수를 다르게 해석하기 때문이다.
 
@@ -56,8 +56,14 @@ $`E`$는 단사이며 적법한 항의 부호는 정확히 `Codes.Active h`를 �
 
 ## Lean 형식화
 
+[1~4절](01-def.md)의 정의와 상계 증명에 쓰는 파일을 정리한다.
+
 | 파일 | Lean으로 검증한 내용 |
 | --- | --- |
+| [Collapse.lean](../Collapse.lean) | 유한 지지집합의 상계와 가산성 조건을 갖는 일반 정렬 순서에서의 $`\psi`$의 정의, 닫힘과 최소성, 비교식, 단사성, 빈틈이 없음, 뿌리의 극한, 단어의 극소 원소 `kb_min`, 항의 정초성을 위한 귀납법 `terms_wf` |
+| [FiniteReflection.lean](../FiniteReflection.lean) | 증명서와 하강의 대응 `step_iff`, 구체적인 $`F(\Omega)`$의 정초성 `head_wf`, 붕괴 함수 `psiFR`, 뿌리의 극한 `limit`, [6절](03-lower.md)의 하계 `FR.lower` |
+| [Terms.lean](../Terms.lean) | 유한 항 $`\mathrm{OT}_h`$와 값의 유일성, 4절의 순서형 상계와 하계 `root_lt_type` 및 `type_le_next`, 모든 단편의 상한 `sup_types`, 단편의 매장으로 상계를 얻는 `upper_of_covered` |
+| [Compare.lean](../Compare.lean) | 유한 항 비교 함수 `before`와 적법한 항에서 비교 결과가 순서수의 대소와 일치한다는 `before_iff` |
 | [Internal.lean](../Internal.lean) | 모형 내부에서 도식에서 단어로, 단어에서 항으로 극소 원소 원리를 옮기는 `words`, `terms`, `minimum` |
 | [Arithmetic.lean](../Arithmetic.lean) | 수의 함수와 조건을 산술식으로 표현하고 각 모형에서의 해석을 증명 |
 | [Guard.lean](../Guard.lean) | 조건을 붙인 비교의 최소 원소 원리 `guarded_minimum`, 힐베르트 증명 `Tables.proof`, `Presentation` 구성 |
@@ -67,7 +73,26 @@ $`E`$는 단사이며 적법한 항의 부호는 정확히 `Codes.Active h`를 �
 | [Recursive.lean](../Recursive.lean) | 수로 부호화한 적법성 판정과 비교의 원시 재귀성 `activePR`, `ltPR`, `lexPR` |
 | [Upper.lean](../Upper.lean) | 각 단편의 매장 `FR.covered`, 상계 `FR.upper`, 주정리 `FR.equality` |
 
+[부록의 증명서](01-def.md#하강-증명의-부호화)에 쓰인 규칙 번호와 [FiniteReflection.lean](../FiniteReflection.lean#L42-L68)의 대응은 다음과 같다.
+
+| 번호 | 역할 | 줄의 종류 |
+| --- | --- | --- |
+| 0–2 | 초기 가정 읽기 | `order`, `bounded`, `ancestor` |
+| 3–4 | 추이율 적용 및 변에서 순서 도출 | `trans`, `forget` |
+| 5 | 유한 반영의 공통 전제 $`P`$ 확인 | `prepare` |
+| 6–10 | 복사본의 위치와 변 도출 | `prefixOrder`, `imageBound`, `prefixRow`, `inside`, `boundary` |
+
+복사본 내부의 순서와 변의 보존은 모두 `inside`에서 다룬다. 규칙과 하강의 정의는 [CertificateSyntax.lean](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateSyntax.lean)의 `Rule`과 `Accepted`를 따른다.
+
+[1절의 정초성 논증](01-def.md#정초성의-근거)에서 공통 상계에는 [CertificateRank.initial](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateRank.lean#L26)을, 상계를 낮추는 데에는 [CertificateTraceSound.transfer](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateTraceSound.lean#L50)를 쓴다. [Reflection.internalMinimum](../Reflection.lean)은 모형 안에 극소 원소가 존재함을 보인다.
+
 여기서 재귀성은 Lean의 `PrimrecRel`이나 `ComputablePred`로 증명한 것이다. `Compare.lean`의 `before`는 직접 실행할 수 있다. 증명서 검사와 적법성은 명제로 정의했으며 별도의 검사 실행 파일은 포함하지 않는다.
+
+## 관련 구성
+
+- [bms-wo-sigma-1의 Por.reflect](https://github.com/koteitan/bms-wo-sigma-1/blob/a5fd68e4825e7134bd5624f930d8243574a73b79/Por/Reflection.lean)는 내부의 변과 낮은 층의 위쪽 끝점에 관한 술어를 하나의 유한 도식으로 반영한다. 1절에서는 이 중 긍정적인 정보를 사용했다. $`Y`$에 중복이 있으면 서로 다른 점들을 오름차순으로 반영한 후 원래 첨자로 되돌리면 된다. 고정된 $`h`$에서의 증명 가능성에는 `z2_eq_bm4`의 유한 층 해석을 썼다. 두 관계의 외연이 같다고 가정하지 않는다.
+- 붕괴 조건은 [Freund, Π¹₁-Comprehension as a Well-Ordering Principle, 정의 1.2와 명제 2.6](https://arxiv.org/pdf/1809.06759)의 Bachmann–Howard 유형이다. 여기서는 유한 반영의 증명서를 갖는 하강열을 입력으로 삼고 글자에 적힌 값 중 빈칸을 제외한 것들로 지지집합을 구성한다.
+- 유한 단계를 외부에서 고정하고 그 상한을 취하는 방식은 [아라이 논문의 정리 1.4](https://arxiv.org/pdf/2311.12459#page=2)와 [oa-of-pi-n-collection-lean의 대응표](https://github.com/koteitan/oa-of-pi-n-collection-lean/blob/04b889b95cc7d6f319b3175add67936b1acb0b2e/notes/00-paper-map.md)를 참고했다. 해당 논문은 $`Z_2`$에 종속 선택 공리를 포함한다. 여기서는 이론을 [Item1SchemaChallenge.Z2](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Source/SchemaChallenge.lean)로 고정한다. $`J_h`$와 아라이의 $`I_N`$ 사이의 대응이나 두 $`\psi`$ 함수의 단계별 일치를 주장하지 않는다.
 
 ---
 

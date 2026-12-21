@@ -19,7 +19,7 @@ A(\bot) &= 0, \qquad A(t)=E(t).
 \end{aligned}
 ```
 
-The map $`E`$ is injective. The codes of legal terms are precisely the numbers satisfying `Codes.Active h`. We compute term comparison, word comparison and the test that every annotation in a word is below a given term by joint recursion. Each call decreases the sum of the two input codes, so we can look up earlier entries in a table ordered by this sum. Validity and comparison, including the certificate check in [§1](01-def.md), are primitive recursive.
+The map $`E`$ is injective. The codes of legal terms are precisely the numbers satisfying `Codes.Active h`. We compute term comparison, word comparison and the test that every annotation in a word is below a given term by joint recursion. Each call decreases the sum of the two input codes, so we can look up earlier entries in a table ordered by this sum. Validity and comparison, including the certificate check in the [appendix](01-def.md#encoding-proofs-of-descent), are primitive recursive.
 
 Put all numbers that do not code legal terms first, in natural order. Follow them by the codes of legal terms in the order of [§4](01-def.md). Call this comparison $`R_h`$. The blank code 0 precedes every legal term. When reading a suffix we carry the code of the previous diagram, since a number is interpreted differently at the start of a word and later in it.
 
@@ -56,8 +56,14 @@ This proves the minimum principle in every model. By completeness of two-sorted 
 
 ## Lean formalization
 
+The following files cover the definitions in [Sections 1–4](01-def.md) and the proof of the upper bound.
+
 | File | What Lean verifies |
 | --- | --- |
+| [Collapse.lean](../Collapse.lean) | Definition of $`\psi`$ for well-orders with finite support bounds and countability conditions, closure, minimality, comparison, injectivity, absence of gaps, the root limit, word minimization (`kb_min`) and induction for terms (`terms_wf`) |
+| [FiniteReflection.lean](../FiniteReflection.lean) | Certificates and descent (`step_iff`), well-foundedness of $`F(\Omega)`$ (`head_wf`), the collapse `psiFR`, the root limit `limit` and the lower bound `FR.lower` in [§6](03-lower.md) |
+| [Terms.lean](../Terms.lean) | Finite terms $`\mathrm{OT}_h`$ and uniqueness of values, the bounds `root_lt_type` and `type_le_next` of §4, the supremum `sup_types` and the reduction to embeddings `upper_of_covered` |
+| [Compare.lean](../Compare.lean) | Comparison of finite terms by `before` and agreement with ordinal comparison on legal terms (`before_iff`) |
 | [Internal.lean](../Internal.lean) | Transfer of the internal minimum principle from diagrams to words and terms via `words`, `terms` and `minimum` |
 | [Arithmetic.lean](../Arithmetic.lean) | Arithmetic definitions of numerical functions and conditions, with their interpretation in each model |
 | [Guard.lean](../Guard.lean) | Minimum principle for guarded comparison (`guarded_minimum`), Hilbert proof (`Tables.proof`) and construction of a `Presentation` |
@@ -67,7 +73,26 @@ This proves the minimum principle in every model. By completeness of two-sorted 
 | [Recursive.lean](../Recursive.lean) | Primitive recursiveness of validity and comparison on codes via `activePR`, `ltPR` and `lexPR` |
 | [Upper.lean](../Upper.lean) | Fragment embeddings (`FR.covered`), the upper bound (`FR.upper`) and the main theorem (`FR.equality`) |
 
+The rule numbers in the [appendix](01-def.md#encoding-proofs-of-descent) correspond to the line types in [FiniteReflection.lean](../FiniteReflection.lean#L42-L68) as follows.
+
+| Number | Role | Line types |
+| --- | --- | --- |
+| 0–2 | Read off initial assumptions | `order`, `bounded`, `ancestor` |
+| 3–4 | Apply transitivity or infer order from an edge | `trans`, `forget` |
+| 5 | Check the common premise $`P`$ for finite reflection | `prepare` |
+| 6–10 | Derive the position and edges of the copy | `prefixOrder`, `imageBound`, `prefixRow`, `inside`, `boundary` |
+
+The rule `inside` handles preservation of both order and edges within the copy. The rules and the definition of descent follow `Rule` and `Accepted` in [CertificateSyntax.lean](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateSyntax.lean).
+
+The [well-foundedness argument in §1](01-def.md#why-descent-is-well-founded) uses [CertificateRank.initial](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateRank.lean#L26) for the common bound and [CertificateTraceSound.transfer](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateTraceSound.lean#L50) to lower the bound. [Reflection.internalMinimum](../Reflection.lean) proves that a minimal element exists inside the model.
+
 Recursiveness here is proved using Lean’s `PrimrecRel` and `ComputablePred`. You can run `before` in `Compare.lean` directly. The certificate and validity checks are defined as propositions. The project does not include a standalone checker.
+
+## Related constructions
+
+- [Por.reflect in bms-wo-sigma-1](https://github.com/koteitan/bms-wo-sigma-1/blob/a5fd68e4825e7134bd5624f930d8243574a73b79/Por/Reflection.lean) reflects internal edges and predicates at the upper endpoint of lower layers as a single finite diagram. Section 1 uses the positive information in it. For repetitions in $`Y`$, reflect the distinct points in increasing order and restore the original indexing. Provability at fixed $`h`$ uses the finite-layer interpretation from `z2_eq_bm4`. We do not assume that the two relations have the same extension.
+- The collapse condition is of Bachmann–Howard type, as in [Freund, Π¹₁-Comprehension as a Well-Ordering Principle, Definition 1.2 and Proposition 2.6](https://arxiv.org/pdf/1809.06759). Here the inputs are descending sequences with finite reflection certificates. Each nonblank letter contributes its annotation to the support.
+- The idea of fixing finite stages externally and taking their supremum draws on [Theorem 1.4 of Arai’s paper](https://arxiv.org/pdf/2311.12459#page=2) and the [correspondence table in oa-of-pi-n-collection-lean](https://github.com/koteitan/oa-of-pi-n-collection-lean/blob/04b889b95cc7d6f319b3175add67936b1acb0b2e/notes/00-paper-map.md). Arai includes dependent choice in $`Z_2`$ there. We use [Item1SchemaChallenge.Z2](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Source/SchemaChallenge.lean) throughout. We claim neither a correspondence between $`J_h`$ and Arai’s $`I_N`$ nor stagewise agreement of the two $`\psi`$ functions.
 
 ---
 

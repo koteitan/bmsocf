@@ -6,56 +6,153 @@
 
 ## 1. 유한 반영만으로 만드는 나무
 
-### 도식과 하강
+### 도식과 초기 가정
 
-자연수 $`h`$를 고정한다. 도식 $`D`$는 유한열 $`c_0 \lt \cdots \lt c_{w-1}`$와 임의로 표시한 변 $`R_k(c_i,c_j)`$로 이루어진다. $`i \lt j`$이고 $`k \lt h`$ 일 때만 표시할 수 있다. 너비 $`w`$는 0이어도 된다. 상계 $`B`$를 따로 두고 모든 열에 대해 $`c_i \lt B`$를 가정한다.
-
-추론 규칙은 순서와 각 $`R_k`$의 추이성, $`R_k(x,y) \implies x \lt y`$ 및 다음 유한 반영 규칙이다.
+**도식의 점과 너비**　층수 $`h`$를 고정한다. 두 수 $`h,w`$는 모두 음이 아닌 정수이다. 왼쪽부터 차례로 나열한 서로 다른 기호 $`w`$개를 $`c_0,\ldots,c_{w-1}`$이라 하고, 이들을 도식 $`D`$의 **점**이라 부른다. 점들의 집합을 $`V_D`$로 쓰고 그 원소 수를 도식의 **너비**로 정의한다.
 
 ```math
-\frac{R_n(a,b) \qquad X_i \lt a \qquad a \le Y_j \lt b}
-     {X_i \lt Y'_j \lt a}
+V_D=\{c_i\mid 0\le i\lt w\},\qquad
+\mathrm{width}(D)=\lvert V_D\rvert=w.
 ```
+
+너비가 0이면 $`V_D=\varnothing`$이다. 상계를 나타내는 기호 $`B`$와 나중에 유한 반영으로 만드는 복사본은 $`V_D`$에 포함하지 않는다.
+
+**초기 변**　각 층 $`k\lt h`$에서 왼쪽에서 오른쪽으로 향하는 점의 쌍을 임의로 고른다. 그 첨자 쌍의 집합을 $`A_k(D)`$라 한다.
+
+```math
+A_k(D) \subseteq \{(i,j)\in\mathbb N^2 \mid i \lt j \lt w\}.
+```
+
+$`(i,j)\in A_k(D)`$이면 점 $`c_i`$에서 점 $`c_j`$로 층 $`k`$의 **초기 변**을 긋는다. 이 집합은 비어 있어도 된다.
+
+$`x \mathrel{◁}_k y`$는 층 $`k`$에서 $`x`$로부터 $`y`$로 향하는 변이 있다는 명제이다. 이 명제는 초기 변으로 가정할 수도 있고 아래 추론 규칙으로 도출할 수도 있다.
+
+다음 세 규칙으로 도식에서 초기 가정을 읽어 낸다. **가로선 위에는 전제, 아래에는 결론을 쓴다.**
+
+```math
+\frac{i \lt j \lt w}{c_i \lt c_j}
+\qquad
+\frac{i \lt w}{c_i \lt B}
+\qquad
+\frac{(i,j)\in A_k(D)}{c_i \mathrel{◁}_k c_j}
+```
+
+**예**　층이 하나이고 너비가 3인 도식에서 $`A_0(D)=\{(0,1),(1,2)\}`$라 하자. 초기 변은 $`c_0 \mathrel{◁}_0 c_1`$과 $`c_1 \mathrel{◁}_0 c_2`$ 두 개이다. 아래의 추이율로 $`c_0 \mathrel{◁}_0 c_2`$를 도출해도 여전히 $`(0,2)\notin A_0(D)`$이다.
+
+### 추론 규칙
+
+세 종류의 초기 가정에서 다음 규칙으로 새 명제를 도출한다.
+
+#### 1. 추이율
+
+```math
+\frac{x \lt y \qquad y \lt z}{x \lt z}
+\qquad
+\frac{x \mathrel{◁}_k y \qquad y \mathrel{◁}_k z}{x \mathrel{◁}_k z}
+```
+
+#### 2. 변에서 순서를 얻는 규칙
+
+```math
+\frac{x \mathrel{◁}_k y}{x \lt y}
+```
+
+#### 3. 유한 반영
+
+유한열 $`X=(X_i)_{i\lt p}`$를 고정한 채 유한열 $`Y=(Y_j)_{j\lt q}`$ 전체를 $`a`$ 아래로 한꺼번에 복사한다. 두 열 모두 빈 열일 수 있고 같은 성분이 반복되어도 된다.
+
+**공통 전제**　층 $`n \lt h`$에서 다음 조건이 모두 성립함을 $`P=P_n(a,b;X,Y)`$로 쓴다.
+
+```math
+\frac{a \mathrel{◁}_n b \qquad
+      (X_i \lt a)_{i\lt p} \qquad
+      (a \le Y_j \lt b)_{j\lt q}}
+     {P_n(a,b;X,Y)}
+```
+
+첨자 범위 안의 모든 성분에 대해 전제를 보인다. $`a \le Y_j`$는 두 기호가 같음을 확인하거나 $`a \lt Y_j`$를 도출하여 보인다.
+
+**복사본의 위치**　$`P`$에 대해 $`Y`$와 길이가 같은 복사본 $`Y'`$를 하나 만든다. **아래의 모든 규칙에서 같은 $`P`$에는 같은 $`Y'`$를 쓴다.**
+
+```math
+\frac{P}{Y'_j \lt a}
+\qquad
+\frac{P}{X_i \lt Y'_j}
+```
+
+**$`X`$에서 출발하는 변의 보존**
+
+```math
+\frac{P \qquad X_i \mathrel{◁}_k Y_j}
+     {X_i \mathrel{◁}_k Y'_j}
+```
+
+**$`Y`$ 내부의 순서와 변의 보존**
+
+```math
+\frac{P \qquad Y_i \lt Y_j}
+     {Y'_i \lt Y'_j}
+\qquad
+\frac{P \qquad Y_i \mathrel{◁}_k Y_j}
+     {Y'_i \mathrel{◁}_k Y'_j}
+```
+
+**상단으로 향하는 변의 보존**　위 규칙에서 $`k`$는 임의의 층이다. 상단을 $`b`$에서 $`a`$로 옮기는 다음 규칙만 $`n`$보다 낮은 층에 한정한다.
+
+```math
+\frac{P \qquad Y_j \mathrel{◁}_m b \qquad m \lt n}
+     {Y'_j \mathrel{◁}_m a}
+```
+
+**예**　$`a \mathrel{◁}_1 b`$과 $`a \mathrel{◁}_0 b`$을 가정하고 $`n=1`$, $`X=()`$, $`Y=(a)`$로 둔다. 규칙 2에서 $`a \lt b`$를 얻으므로 $`P=P_1(a,b;(),(a))`$가 성립한다. $`Y_0=a`$이므로 다음 두 결론은 같은 점 $`Y'_0`$에 대해 성립한다.
+
+```math
+\frac{P}{Y'_0 \lt a}
+\qquad
+\frac{P \qquad a \mathrel{◁}_0 b \qquad 0 \lt 1}
+     {Y'_0 \mathrel{◁}_0 a}
+```
+
+### 도식의 하강
+
+도식 $`D`$의 초기 가정에서 시작하는 유한한 증명을 $`\Gamma=(\varphi_0,\ldots,\varphi_{N-1})`$라 하자. 각 줄에서는 초기 가정을 읽어 내거나 앞선 줄들을 전제로 추론한다. $`\Gamma\vdash\varphi`$는 이 증명에 $`\varphi`$가 나타난다는 뜻이다.
+
+```math
+\Gamma\vdash\varphi
+\iff \exists t\lt N\ (\varphi_t=\varphi).
+```
+
+**하강 전후의 너비**　층수가 $`h`$로 같은 두 도식을 $`D=(w,e)`$, $`E=(v,f)`$로 쓴다. 첫째 성분은 너비이고 둘째 성분은 [초기 변의 부호](#도식과-증명의-부호)이다.
+
+```math
+\mathrm{width}(D)=\lvert V_D\rvert=w,\qquad \mathrm{width}(E)=\lvert V_E\rvert=v.
+```
+
+$`E`$의 점을 왼쪽부터 차례로 $`c'_0,\ldots,c'_{v-1}`$이라 하고 각 점 $`c'_i`$에 라벨 $`z_i`$를 붙인다. $`v=0`$이면 라벨의 열은 빈 열이다.
+
+**하강 조건**　$`D`$의 상계 $`B`$보다 엄밀히 작은 상계 $`B'`$ 아래에 $`E`$의 각 점을 순서와 초기 변을 보존하며 놓을 수 있을 때 $`E\lt_h D`$로 쓴다. 즉, 다음 조건을 모두 만족하는 하나의 증명 $`\Gamma`$와 라벨 $`B',z_0,\ldots,z_{v-1}`$이 존재해야 한다.
 
 ```math
 \begin{aligned}
-R_k(X_i,Y_j) &\implies R_k(X_i,Y'_j), \cr
-Y_i \lt Y_j &\implies Y'_i \lt Y'_j, \cr
-R_k(Y_i,Y_j) &\implies R_k(Y'_i,Y'_j), \cr
-R_m(Y_j,b) &\implies R_m(Y'_j,a) \qquad (m \lt n).
+&\Gamma\vdash B'\lt B, \cr
+&\Gamma\vdash z_i\lt B' && (i\lt v), \cr
+&\Gamma\vdash z_i\lt z_j && (i\lt j\lt v), \cr
+&\Gamma\vdash z_i\mathrel{◁}_k z_j
+  && (k\lt h,\ (i,j)\in A_k(E)).
 \end{aligned}
 ```
 
-$`X`$와 $`Y`$는 유한열이며 빈 열과 중복을 허용한다. $`a \le Y_j`$는 두 기호가 같거나 엄격한 부등식이 성립함을 보여 증명한다. 한 번의 복사에서 모든 출력이 동시에 정해지며, 같은 요청의 같은 위치는 같은 기호를 가리킨다. 특히 마지막 줄에서 위쪽 끝점이 $`b`$에서 $`a`$로 옮겨 간다. 한 층 위에서 반영하면 바로 아래층에서 위쪽 끝점으로 가는 변을 보존할 수 있다.
+너비가 줄어들 필요는 없다. 예를 들어 $`a\lt b\lt B`$와 $`a\mathrel{◁}_0 b`$을 초기 가정으로 삼고 $`Y=(a)`$로 둔다. 처음에 $`X`$는 빈 열로 두고, 복사할 때마다 그때까지 복사로 얻은 점을 모두 $`X`$에 넣는다. 임의의 $`v\ge 1`$에 대해 다음을 도출할 수 있다.
 
-$`E \lt_h D`$라는 것은 $`D`$의 가정으로부터 어떤 $`B' \lt B`$와 그 아래에서 $`E`$의 모든 열 순서와 표시를 실현하는 라벨 열을 유한한 증명으로 얻을 수 있다는 뜻이다. 너비가 줄어들 필요는 없다.
+```math
+z_0\lt\cdots\lt z_{v-1}\lt a\lt B
+```
 
-**예** $`a \lt b \lt B`$이고 $`R_0(a,b)`$이면 $`Y=(a)`$를 $`a`$ 아래로 복사할 수 있다. 처음에는 $`X`$를 비워 두고, 그 뒤에는 지금까지 얻은 점을 $`X`$에 넣는다. 이렇게 하면 $`a`$ 아래에 원하는 만큼 많은 점을 순서대로 놓을 수 있다. $`B'=a`$로 두면 너비 2인 도식에서 임의의 유한한 너비를 가진 표시 없는 도식으로 하강할 수 있다. $`R_1(a,b)`$도 성립하면 1층에서 복사하여 $`R_0(Y'_0,a)`$까지 얻는다.
+$`v=0`$이면 $`a\lt B`$만으로 충분하다. $`B'=a`$로 두면 너비가 2인 도식에서 초기 변이 없고 너비가 임의의 유한한 값인 도식으로 하강할 수 있다.
 
-### 부호화 규약
+### 도식과 증명의 부호
 
-정확한 규칙과 부호는 [CertificateSyntax.lean](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateSyntax.lean)을 표준 자연수에서 해석한 것이다. 도식을 $`(w,e)`$로 나타낸다. $`e`$는 변의 표시를 읽는 괴델의 $`\beta`$ 함수에 쓰는 부호이며 `Forward`를 만족해야 한다. 서로 다른 $`e`$가 같은 변을 나타내더라도 구별한다. 변의 위치는 $`p(k,p(i,j))`$이며 $`p(i,j)=(i+j)^2+i`$이다. 그 위치의 값이 1이면 표시가 있다.
-
-하강은 같은 파일의 $`\mathrm{Accepted}(h,w,e,w',e')`$로 정의한다. **나무의 각 변에는 증명을 붙인다.** 자연수 $`c`$를 $`(n,\mathrm{pf},\mathrm{labels},b)`$와 각 줄의 규칙 번호 및 인수가 담긴 유한한 표로 복호화하고 `Trace`와 `Conclusion`을 검사한다. 복사 요청은 `Smaller`도 만족해야 한다. 이 검사를 $`\mathrm{Check}_h(D,E,c)`$로 쓴다.
-
-- 표와 튜플의 바깥 부호에는 Mathlib의 `Nat.pair`를 오른쪽으로 중첩해 쓴다. 빈 열의 부호는 0이고, 첫 원소가 $`x`$이고 나머지가 $`\mathrm{xs}`$이면 부호는 $`1 + \mathrm{Nat.pair}(x,\mathrm{code}(\mathrm{xs}))`$이다. 증명서 전체는 $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$ 순서로 부호화한다. $`\mathrm{rows}`$는 각 줄의 수열을 부호화한 값들의 열이다. 규칙은 `Rule`의 선언 순서에 따라 0부터 번호를 매기고 수 인수도 선언 순서로 나열한다. 요청은 `Request`의 일곱 성분으로 풀어 쓴다. 길이가 맞지 않는 표는 거부한다.
-- 검사는 원시 재귀적이다. $`\beta`$는 모든 입력에 정의되므로 각 줄의 값은 유일하다. `Seen`은 앞선 줄을 탐색한다. 열에 대한 전칭 조건은 주어진 너비만큼 조사하면 된다. 규칙의 인수는 표에서 읽는다. 표준 자연수에서는 $`E \lt_h D \iff \exists c\,\mathrm{Check}_h(D,E,c)`$이다. 정방향은 유한한 각 줄에 증인을 붙이면 된다.
-- 표준 자연수에서는 [Checker.lean](../Checker.lean)의 `verify_iff`가 수치 검사 `verify`와 `Check`의 동치성을 보인다. 비표준 모형에서는 [5절](02-upper.md)의 비교식에 조건을 붙여 단어의 각 글자를 읽을 때 필요한 `Accepted`가 성립하는 경우에만 비교를 쓴다.
-
-### 하강의 정초성
-
-각 $`h`$에 대해 임의의 $`Z_2`$ 모형 안에서 공집합이 아닌 모든 도식 집합은 $`\lt_h`$에 관한 극소 원소를 갖는다. 집합과 유한성은 모두 모형 내부에서 해석한다. 다음 두 사실을 사용한다.
-
-1. [CertificateRank.initial](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateRank.lean)은 정렬 순서 $`W`$와 공통 상계를 준다. 그 아래에서 층이 $`h`$ 개인 모든 순방향 도식을 실현할 수 있다. 이때 반영을 한 층 더 쓴다.
-2. `transfer`는 $`D`$의 임의의 실현과 검사를 통과한 증명으로부터 같은 $`W`$ 안에서 더 작은 상계를 갖는 $`E`$의 실현을 준다.
-
-주어진 집합에 속한 도식 중 하나라도 실현하는 상계를 모두 모은다. 내포 공리로 이 집합을 만들 수 있다. 가장 작은 상계를 달성하는 도식이 극소 원소다. 최적의 실현을 무한히 여러 번 선택할 필요가 없다. 이 논증을 [Reflection.internalMinimum](../Reflection.lean)에서 형식화했다.
-
-## 2. 붕괴 전의 순서
-
-### 유한 반영의 증명서가 붙은 단어
-
-$`\mathcal D_h`$를 1절에서 정의한 $`h`$ 층 도식들의 집합이라 하자. 도식과 증명서를 글자로 바꾸기 위해 Mathlib의 `Nat.pair`를 $`\pi`$로 쓴다. 이는 1절에서 변의 위치를 정한 $`p`$와 다른 함수다.
+다음 절에서 단어를 비교하기 위해 도식과 증명에 부여할 자연수 부호를 정한다. 전단사 $`\pi\colon\mathbb N^2\to\mathbb N`$와 단사 $`p\colon\mathbb N^2\to\mathbb N`$을 다음과 같이 정의한다.
 
 ```math
 \pi(i,j)=
@@ -64,8 +161,72 @@ j^2+i & (i \lt j), \cr
 i^2+i+j & (j \le i),
 \end{cases}
 \qquad
-\mathrm{code}((w,e))=\pi(w,e).
+p(i,j)=(i+j)^2+i.
 ```
+
+$`\pi`$는 도식이나 증명을 하나의 수로 묶을 때 쓰고, $`p`$는 증명 안에서 쓴다. 유한열의 성분은 Gödel의 $`\beta`$ 함수로 읽어 낸다.
+
+```math
+\beta(\pi(u,v),t)=u\bmod\bigl(1+(t+1)v\bigr).
+```
+
+도식 $`D=(w,e)`$의 너비를 $`w`$, 초기 변의 부호를 $`e`$라 한다. $`k\lt h`$에 대해 다음과 같이 정의한다.
+
+```math
+\begin{aligned}
+A_k(D)&=\{(i,j)\mid i,j\lt w,\ \beta(e,p(k,p(i,j)))=1\}, \cr
+\mathcal D_h
+&=\{D=(w,e)\in\mathbb N^2\mid
+  \forall k\lt h\ \forall(i,j)\in A_k(D)\ (i\lt j)\}, \cr
+\mathrm{code}(D)&=\pi(w,e).
+\end{aligned}
+```
+
+Gödel의 $`\beta`$ 함수로 모든 유한열을 부호화할 수 있다. 따라서 초기 변을 어떻게 선택해도 그 선택을 나타내는 $`e`$가 존재한다. 모든 층의 초기 변이 같아도 부호 $`e`$가 다르면 서로 다른 도식으로 본다.
+
+**나무의 각 변에 하강의 증명을 붙인다.** $`D`$에서 $`E`$로의 하강을 보이는 증명과 라벨의 부호 전체를 $`\mathcal C_h(D,E)`$라 한다. 부호화 방법은 [부록](#하강-증명의-부호화)에서 정한다.
+
+```math
+E\lt_h D \iff \mathcal C_h(D,E)\ne\varnothing.
+```
+
+### 정초성의 근거
+
+고정된 $`h`$에 대해 Goucher의 유한 도식 반영에서 얻는 다음 두 결과를 쓴다. 도식 $`D`$을 정렬 순서 $`(W,\lt_W)`$에 배치할 때 열의 순서와 각 층의 초기 변을 보존하며 배치할 수 있는 상계들의 집합을 $`U(D)`$라 한다. $`W`$ 위에서 층 $`k`$의 관계를 $`\mathrel{◁}^{W}_k`$로 쓰면 다음과 같다.
+
+```math
+b\in U(D) \iff b\in W\ \land
+\exists(z_i)_{i\lt w}\in W^w
+\begin{cases}
+z_i\lt_W b & (i\lt w),\cr
+z_i\lt_W z_j & (i\lt j\lt w),\cr
+z_i\mathrel{◁}^{W}_k z_j & (k\lt h,\ (i,j)\in A_k(D)).
+\end{cases}
+```
+
+다음 두 조건을 동시에 만족하는 $`W`$와 각 층의 관계가 존재한다.
+
+```math
+\begin{aligned}
+&\exists b_0\in W\ \forall D\in\mathcal D_h\ (b_0\in U(D)), \cr
+&E\lt_h D\ \land\ b\in U(D)
+  \implies \exists b'\lt_W b\ (b'\in U(E)).
+\end{aligned}
+```
+
+첫째 식은 모든 도식에 공통인 상계를 준다. 둘째 식은 도식이 하강할 때 그 도식을 실현하는 데 쓰는 상계도 낮출 수 있음을 보인다.
+
+공집합이 아닌 $`S\subseteq\mathcal D_h`$에 대해 다음과 같이 둔다.
+
+```math
+b_*=\min_{\lt_W}\{b\in W\mid \exists D\in S\ (b\in U(D))\}
+```
+
+$`b_*\in U(D)`$을 만족하는 $`D\in S`$를 택하자. $`E\in S`$이고 $`E\lt_h D`$이면 둘째 식이 $`b_*`$의 최소성에 모순된다. 따라서 $`D`$는 $`S`$의 극소 원소이다. 이 논증은 [5절](02-upper.md)에서 쓰는 $`Z_2`$의 각 모형 안에서도 성립한다.
+
+## 2. 붕괴 전의 순서
+
+### 유한 반영의 증명서가 붙은 단어
 
 정렬 순서 $`X`$에 모든 원소보다 작은 빈칸 $`\bot`$를 추가한 것을 $`X_\bot`$라 한다. 글자 하나는 $`(d,x)\in\mathbb N\times X_\bot`$이다. $`d`$는 도식과 증명서의 부호이고 $`x`$는 자유롭게 적을 수 있는 값이다.
 
@@ -76,7 +237,7 @@ $`T_h(X)`$는 빈 단어 $`\varepsilon`$와 다음 조건을 만족하는 길이
 d_0 &= \mathrm{code}(D_0), \cr
 d_i &= \pi(\mathrm{code}(D_i),c_i)
     && (1 \le i \lt \ell), \cr
-&\mathrm{Check}_h(D_{i-1},D_i,c_i)
+&c_i\in\mathcal C_h(D_{i-1},D_i)
     && (1 \le i \lt \ell).
 \end{aligned}
 ```
@@ -156,9 +317,9 @@ S_{J_\omega}(b)
 }
 ```
 
-$`t`$에 적힌 모든 값과, $`b`$ 미만의 값만으로 쓸 수 있는 모든 선행 단어의 붕괴값을 동시에 초과하는 가장 작은 $`b`$를 택한다. 우변은 $`s\lt_F t`$인 경우의 값만 참조한다. [FiniteReflection.lean](../FiniteReflection.lean)의 `FR.psiFR`은 [Collapse.lean](../Collapse.lean)의 `Collapse.Data.psi`에 위의 $`F(\Omega)`$와 $`\mathrm{need}`$를 적용한 것이다.
+$`t`$에 적힌 모든 값과, $`b`$ 미만의 값만으로 쓸 수 있는 모든 선행 단어의 붕괴값을 동시에 초과하는 가장 작은 $`b`$를 택한다. 우변은 $`s\lt_F t`$인 경우의 값만 참조한다.
 
-특히 $`J_\omega`$의 지지집합은 비어 있으며 모든 유한 층수의 단어가 대상이다. 주정리에 쓰이는 값은 다음과 같다.
+특히 $`J_\omega`$에서는 지지집합이 비어 있고 모든 유한 층수의 단어를 고려한다. 이 점에서의 붕괴값은 다음과 같다.
 
 ```math
 \psi_{\mathrm{FR}}(J_\omega)
@@ -204,7 +365,7 @@ $`s\in S_t(B)`$라 하자. 지지집합이 유한하므로 $`\mathrm{need}(s)`$�
 
 ### 작은 값의 예
 
-$`h`$가 0일 때 처음 두 데이터 0과 1은 각각 $`\mathrm{Nat.pair}(0,0)`$과 $`\mathrm{Nat.pair}(0,1)`$로, 둘 다 너비가 0인 도식이다. 증명을 시작할 가정이 없어 $`B' \lt B`$를 얻을 수 없으므로 어느 단어도 연장할 수 없다. 층수를 생략하고 데이터 $`d`$와 적어 둔 값 $`x`$를 가진 한 글자 단어를 $`[d,x]`$로 쓴다.
+$`h`$가 0일 때 처음 두 데이터 0과 1은 각각 $`\pi(0,0)`$과 $`\pi(0,1)`$로, 둘 다 너비가 0인 도식이다. 증명을 시작할 가정이 없어 $`B' \lt B`$를 얻을 수 없으므로 어느 단어도 연장할 수 없다. 층수를 생략하고 데이터 $`d`$와 적어 둔 값 $`x`$를 가진 한 글자 단어를 $`[d,x]`$로 쓴다.
 
 ```math
 \begin{aligned}
@@ -230,7 +391,17 @@ b_{n+1} &= \sup\bigl(\{1\}\cup\{x+2\mid x\lt b_n\}\bigr).
 
 항을 $`P(u)`$로 쓴다. $`u`$는 층수 $`h`$와 적법한 단어의 쌍이다. 각 글자에는 빈칸이나 이미 만든 항을 적을 수 있다. 빈 단어도 허용한다. 마지막 점 $`J_\omega`$는 항에 넣지 않는다. 이하 $`h`$를 고정한 단편 $`\mathrm{OT}_h`$에서는 **중첩된 항 안에서도** 층수를 0부터 $`h`$까지로 제한한다.
 
-항의 값은 적혀 있는 항들을 그 값으로 바꾼 인수에 $`\psi`$를 적용한 것이다. 비교할 때는 순서수를 계산할 필요가 없다. $`\mathrm{sub}(u)`$는 $`u`$의 각 글자에 직접 적힌 항들의 집합이다.
+$`u=(i,\langle(d_j,a_j)\rangle_{j\lt\ell})`$라 하자. 빈칸은 그대로 두고 적혀 있는 항을 각각 그 값으로 바꾼 뒤 붕괴시킨다.
+
+```math
+\begin{aligned}
+V(\bot)&=\bot,\cr
+V(P(u))&=\psi\bigl(i,\langle(d_j,V(a_j))\rangle_{j\lt\ell}\bigr),\cr
+\mathrm{sub}(u)&=\{a_j\mid j\lt\ell,\ a_j\ne\bot\}.
+\end{aligned}
+```
+
+$`V(P(u))\lt V(P(v))`$를 $`P(u)\lt P(v)`$로 줄여 쓴다. 다음 재귀식으로 비교할 수 있다.
 
 ```math
 \begin{aligned}
@@ -260,20 +431,92 @@ s \le J_h,\qquad K(s) \lt a,\qquad a \le \psi(s)
 
 왼쪽 부등식은 빈틈이 없다는 사실과 뿌리 자체를 나타내는 항에서 나온다. 오른쪽은 모든 인수가 $`J_{h+1}`$보다 작으므로 항에 대한 구조적 귀납법으로 얻는다. 정확히 $`\psi(J_h)`$ 미만의 시작 구간을 얻으려면 어떤 위치에도 $`J_h`$를 허용하지 않고 모든 인수를 $`J_h`$ 미만으로 제한하면 된다.
 
-## Lean 형식화
+## 부록
 
-| 파일 | Lean으로 검증한 내용 |
-| --- | --- |
-| [Collapse.lean](../Collapse.lean) | 유한 지지집합의 상계와 가산성 조건을 갖는 일반 정렬 순서에서의 $`\psi`$의 정의, 닫힘과 최소성, 비교식, 단사성, 빈틈이 없음, 뿌리의 극한, 단어의 극소 원소 `kb_min`, 항의 정초성을 위한 귀납법 `terms_wf` |
-| [FiniteReflection.lean](../FiniteReflection.lean) | 증명서와 하강의 대응 `step_iff`, 구체적인 $`F(\Omega)`$의 정초성 `head_wf`, 붕괴 함수 `psiFR`, 뿌리의 극한 `limit`, [6절](03-lower.md)의 하계 `FR.lower` |
-| [Terms.lean](../Terms.lean) | 유한 항 $`\mathrm{OT}_h`$와 값의 유일성, 4절의 순서형 상계와 하계 `root_lt_type` 및 `type_le_next`, 모든 단편의 상한 `sup_types`, 단편의 매장으로 상계를 얻는 `upper_of_covered` |
-| [Compare.lean](../Compare.lean) | 유한 항 비교 함수 `before`와 적법한 항에서 비교 결과가 순서수의 대소와 일치한다는 `before_iff` |
+### 하강 증명의 부호화
 
-## 관련 구성
+1절의 집합 $`\mathcal C_h(D,E)`$를 구체적으로 정의한다. 점을 나타내는 자연수는 기호의 번호이다. 번호의 대소 관계와 증명 안에서 도출하는 점의 순서를 구별한다.
 
-- [bms-wo-sigma-1의 Por.reflect](https://github.com/koteitan/bms-wo-sigma-1/blob/a5fd68e4825e7134bd5624f930d8243574a73b79/Por/Reflection.lean)는 내부의 변과 낮은 층의 위쪽 끝점에 관한 술어를 하나의 유한 도식으로 반영한다. 1절에서는 이 중 긍정적인 정보를 사용했다. $`Y`$에 중복이 있으면 서로 다른 점들을 오름차순으로 반영한 후 원래 첨자로 되돌리면 된다. 고정된 $`h`$에서의 증명 가능성에는 `z2_eq_bm4`의 유한 층 해석을 썼다. 두 관계의 외연이 같다고 가정하지 않는다.
-- 붕괴 조건은 [Freund, Π¹₁-Comprehension as a Well-Ordering Principle, 정의 1.2와 명제 2.6](https://arxiv.org/pdf/1809.06759)의 Bachmann–Howard 유형이다. 여기서는 유한 반영의 증명서를 갖는 하강열을 입력으로 삼고 글자에 적힌 값 중 빈칸을 제외한 것들로 지지집합을 구성한다.
-- 유한 단계를 외부에서 고정하고 그 상한을 취하는 방식은 [아라이 논문의 정리 1.4](https://arxiv.org/pdf/2311.12459#page=2)와 [oa-of-pi-n-collection-lean의 대응표](https://github.com/koteitan/oa-of-pi-n-collection-lean/blob/04b889b95cc7d6f319b3175add67936b1acb0b2e/notes/00-paper-map.md)를 참고했다. 해당 논문은 $`Z_2`$에 종속 선택 공리를 포함한다. 여기서는 이론을 [Item1SchemaChallenge.Z2](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Source/SchemaChallenge.lean)로 고정한다. $`J_h`$와 아라이의 $`I_N`$ 사이의 대응이나 두 $`\psi`$ 함수의 단계별 일치를 주장하지 않는다.
+### 점과 명제
+
+상계 $`B`$의 번호를 0, 점 $`c_i`$의 번호를 $`1+p(0,i)`$로 둔다. 이하 점과 그 번호를 같은 문자로 쓴다. 유한 반영을 한 번 요청할 때 다음과 같이 쓴다.
+
+```math
+r=(n,a,b,u,v,f,g),\qquad
+X_i=\beta(f,i)\ (i\lt u),\qquad
+Y_j=\beta(g,j)\ (j\lt v)
+```
+
+$`u,v`$는 각각 $`X,Y`$의 길이이다. 요청의 번호 $`q_r`$와 복사한 각 점의 번호를 다음과 같이 정한다.
+
+```math
+\begin{aligned}
+q_r &= p(n,p(a,p(b,p(p(u,f),p(v,g))))), \cr
+Y'_j &= 1+p(1,p(q_r,j)) \qquad (j\lt v).
+\end{aligned}
+```
+
+열의 부호 $`f,g`$를 포함한 일곱 성분이 모두 일치할 때 두 요청이 같다고 한다. 요청을 쓰려면 각 $`j\lt v`$에 대해 다음 **번호의 대소 조건**도 만족해야 한다.
+
+```math
+\max\bigl(\{a,b\}\cup\{X_i\mid i\lt u\}\cup\{Y_i\mid i\lt v\}\bigr)
+\lt Y'_j.
+```
+
+예를 들어 $`Y'_j`$의 번호는 $`a`$의 번호보다 크지만, 점의 순서에서는 $`Y'_j\lt a`$를 도출한다.
+
+순서와 각 층의 변을 $`\prec_s`$로 묶어 쓴다. $`P_r`$는 요청 $`r`$에 대한 1절의 공통 전제이다. 명제 $`\varphi`$의 번호를 $`[\varphi]`$로 쓴다.
+
+```math
+\begin{aligned}
+x\prec_0 y &\iff x\lt y, \cr
+x\prec_{k+1} y &\iff x\mathrel{◁}_k y, \cr
+[x\prec_s y] &= p(0,p(s,p(x,y))), \cr
+[P_r] &= p(1,q_r).
+\end{aligned}
+```
+
+### 추론의 기록
+
+증명의 $`t`$번째 줄에 결론 $`\varphi_t`$와 사용한 규칙 및 인수를 나타내는 유한열 $`L_t`$를 기록한다. 표에서 $`r`$은 일곱 성분을 차례로 나열한 것이다. 오른쪽 칸에서 요구하는 명제는 $`t`$번째 줄보다 앞에 나타나야 한다. 각 첨자는 해당 열의 범위 안에 있어야 한다.
+
+| $`L_t`$ | $`\varphi_t`$ | 필요한 조건 또는 앞선 줄 |
+| --- | --- | --- |
+| $`(0,i,j)`$ | $`c_i\lt c_j`$ | $`i\lt j\lt w`$ |
+| $`(1,i)`$ | $`c_i\lt B`$ | $`i\lt w`$ |
+| $`(2,k,i,j)`$ | $`c_i\mathrel{◁}_k c_j`$ | $`(i,j)\in A_k(D)`$ |
+| $`(3,s,x,y,z)`$ | $`x\prec_s z`$ | $`x\prec_s y,\ y\prec_s z`$ |
+| $`(4,k,x,y)`$ | $`x\lt y`$ | $`x\mathrel{◁}_k y`$ |
+| $`(5,r)`$ | $`P_r`$ | $`a\mathrel{◁}_n b`$, 모든 성분의 위치 조건, 번호의 대소 조건 |
+| $`(6,r,i,j,X_i)`$ | $`X_i\lt Y'_j`$ | $`P_r`$ |
+| $`(7,r,j)`$ | $`Y'_j\lt a`$ | $`P_r`$ |
+| $`(8,r,i,j,X_i,Y_j,k)`$ | $`X_i\mathrel{◁}_k Y'_j`$ | $`P_r,\ X_i\mathrel{◁}_k Y_j`$ |
+| $`(9,r,i,j,Y_i,Y_j,s)`$ | $`Y'_i\prec_s Y'_j`$ | $`P_r,\ Y_i\prec_s Y_j`$ |
+| $`(10,r,j,Y_j,m)`$ | $`Y'_j\mathrel{◁}_m a`$ | $`P_r,\ Y_j\mathrel{◁}_m b,\ m\lt n`$ |
+
+### 증명 전체의 부호
+
+유한열의 부호를 $`\lambda`$로 쓴다. $`x::L`$은 $`L`$의 맨 앞에 $`x`$를 붙인 열이다.
+
+```math
+\lambda(())=0,\qquad
+\lambda(x::L)=1+\pi(x,\lambda(L)).
+```
+
+$`N`$줄로 된 증명의 각 결론을 수 $`d`$에, 하강한 도식 $`E`$의 각 점의 라벨을 수 $`l`$에 기록한다. 여기서는 $`w'=\mathrm{width}(E)`$로 쓴다.
+
+```math
+\begin{aligned}
+\beta(d,t)&=[\varphi_t] && (t\lt N), \cr
+\beta(l,i)&=z_i && (i\lt w'), \cr
+T&=\lambda\bigl((\lambda(L_t))_{t\lt N}\bigr), \cr
+c&=\pi(N,\pi(d,\pi(l,\pi(B',T)))).
+\end{aligned}
+```
+
+$`\mathcal C_h(D,E)`$는 각 줄이 위 표의 조건을 만족하고 $`\Gamma=(\varphi_t)_{t\lt N}`$와 $`B',(z_i)_{i\lt w'}`$가 1절의 하강 조건 네 가지를 만족할 때 얻는 모든 $`c`$의 집합이다. 줄 수나 인수 개수가 맞지 않는 부호는 제외한다.
+
+앞선 줄에 명제 $`\varphi`$가 있는지는 $`\exists i\lt t\ (\beta(d,i)=[\varphi])`$로 판정할 수 있다. 각 규칙의 인수는 $`L_t`$에 들어 있고, 열의 모든 성분에 대한 검사도 그 길이로 제한된다. 따라서 $`c\in\mathcal C_h(D,E)`$는 원시 재귀적으로 판정할 수 있다.
 
 ---
 

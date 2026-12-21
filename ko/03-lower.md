@@ -4,9 +4,11 @@
 
 [개요](../README-ko.md) | [유한 반영과 붕괴 함수의 정의](01-def.md) | [상계](02-upper.md)
 
-여기서 처음으로 BM4의 전개를 쓴다. Koteitan의 바시쿠 행렬에 대한 수학적 정의에서 부모 관계를 반복해 얻은 조상 관계를 표시한다. 거대수를 정하는 활성화 함수와 무관하게 임의의 자연수에 대한 행렬을 실제로 바꾸는 모든 전개를 다룬다. 순서형은 영행을 제거한 [GeneratedArray](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Source/Foundation/BMS/WellFoundedness.lean)와 `GeneratedStrictDescent`를 이용해 비교한다.
+여기서 처음으로 BM4의 전개를 쓴다. 거대수를 정하는 활성화 함수와 무관하게 임의의 자연수에 대해 행렬을 실제로 바꾸는 모든 전개를 다룬다. 순서형은 영행을 제거한 [GeneratedArray](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Source/Foundation/BMS/WellFoundedness.lean)와 `GeneratedStrictDescent`를 이용해 비교한다.
 
-행 수가 $`h`$이하인 행렬 $`M`$을 열 순서와 각 층의 조상 표시로 이루어진 도식 $`D_h(M)`$로 보낸다. 전개해도 행 수는 늘어나지 않는다. [expansionAccepted](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/StandardCertificate.lean)에 따라 전개로 행렬이 실제로 바뀔 때마다 다음을 증명할 수 있다.
+행 수가 $`h`$ 이하인 행렬 $`M`$의 각 열을 왼쪽부터 차례로 도식 $`D_h(M)`$의 점으로 삼는다. [1절](01-def.md#도식과-초기-가정)의 초기 변 집합 $`A_k(D_h(M))`$에는 $`j`$번째 열에서 출발하여 $`k`$번째 행의 부모를 한 번 이상 따라가면 $`i`$번째 열에 도달하는 모든 쌍 $`(i,j)`$을 넣는다. 부모의 정의는 Koteitan의 「바시쿠 행렬의 수학적 정의」를 따른다. 행과 열은 0부터 세며, 존재하지 않는 행의 초기 변 집합은 공집합으로 둔다.
+
+전개해도 행 수는 늘어나지 않는다. [expansionAccepted](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/StandardCertificate.lean)에 따라 전개로 행렬이 실제로 바뀔 때마다 다음을 증명할 수 있다.
 
 ```math
 D_h(M[n]) \lt_h D_h(M)

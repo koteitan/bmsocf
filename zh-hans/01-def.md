@@ -6,56 +6,153 @@
 
 ## 1. 仅由有限反映生成的树
 
-### 图式与下降
+### 图式与初始假设
 
-固定自然数 $`h`$。图式 $`D`$ 由有限序列 $`c_0 \lt \cdots \lt c_{w-1}`$ 和任意选取的带标记的边 $`R_k(c_i,c_j)`$ 构成。只有当 $`i \lt j`$ 且 $`k \lt h`$ 时才允许标记。宽度 $`w`$ 可以为 0。另设上界 $`B`$，并假设对每一列都有 $`c_i \lt B`$。
-
-可用的推理规则包括序关系和各个 $`R_k`$ 的传递性、$`R_k(x,y) \implies x \lt y`$，以及以下有限反映规则。
+**图式的点与宽度**　固定层数 $`h`$，设 $`h,w`$ 均为非负整数。将从左到右排列的 $`w`$ 个互异符号 $`c_0,\ldots,c_{w-1}`$ 称为图式 $`D`$ 的**点**。将点的集合记为 $`V_D`$，把这个集合的元素个数定义为图式的**宽度**。
 
 ```math
-\frac{R_n(a,b) \qquad X_i \lt a \qquad a \le Y_j \lt b}
-     {X_i \lt Y'_j \lt a}
+V_D=\{c_i\mid 0\le i\lt w\},\qquad
+\mathrm{width}(D)=\lvert V_D\rvert=w.
 ```
+
+宽度为 0 时，$`V_D=\varnothing`$。上界符号 $`B`$ 和稍后通过有限反映得到的副本都不计入 $`V_D`$。
+
+**初始边**　在每一层 $`k\lt h`$，任意选取从左向右的有向点对，将相应的下标对组成的集合记为 $`A_k(D)`$。
+
+```math
+A_k(D) \subseteq \{(i,j)\in\mathbb N^2 \mid i \lt j \lt w\}.
+```
+
+若 $`(i,j)\in A_k(D)`$，就在第 $`k`$ 层从点 $`c_i`$ 向点 $`c_j`$ 画一条**初始边**。这个集合可以为空。
+
+$`x \mathrel{◁}_k y`$ 表示命题“在第 $`k`$ 层有一条从 $`x`$ 到 $`y`$ 的边”。这个命题既可以作为初始边来假设，也可以用下面的推理规则导出。
+
+用以下三条规则从图式读出初始假设。**横线上方写前提，下方写结论。**
+
+```math
+\frac{i \lt j \lt w}{c_i \lt c_j}
+\qquad
+\frac{i \lt w}{c_i \lt B}
+\qquad
+\frac{(i,j)\in A_k(D)}{c_i \mathrel{◁}_k c_j}
+```
+
+**例**　设图式只有一层，宽度为 3，且 $`A_0(D)=\{(0,1),(1,2)\}`$。两条初始边是 $`c_0 \mathrel{◁}_0 c_1`$ 和 $`c_1 \mathrel{◁}_0 c_2`$。由下面的传递律可得 $`c_0 \mathrel{◁}_0 c_2`$，此时仍有 $`(0,2)\notin A_0(D)`$。
+
+### 推理规则
+
+从这三类初始假设出发，按以下规则导出新命题。
+
+#### 1. 传递律
+
+```math
+\frac{x \lt y \qquad y \lt z}{x \lt z}
+\qquad
+\frac{x \mathrel{◁}_k y \qquad y \mathrel{◁}_k z}{x \mathrel{◁}_k z}
+```
+
+#### 2. 由边推出次序
+
+```math
+\frac{x \mathrel{◁}_k y}{x \lt y}
+```
+
+#### 3. 有限反映
+
+固定有限序列 $`X=(X_i)_{i\lt p}`$，将有限序列 $`Y=(Y_j)_{j\lt q}`$ 整体复制到 $`a`$ 下方。两个序列都可以为空，也都允许有重复项。
+
+**共同前提**　在第 $`n \lt h`$ 层，用 $`P=P_n(a,b;X,Y)`$ 表示以下条件同时成立。
+
+```math
+\frac{a \mathrel{◁}_n b \qquad
+      (X_i \lt a)_{i\lt p} \qquad
+      (a \le Y_j \lt b)_{j\lt q}}
+     {P_n(a,b;X,Y)}
+```
+
+要对下标范围内的所有分量证明相应的前提。要证明 $`a \le Y_j`$，可以确认两个符号相同，也可以导出 $`a \lt Y_j`$。
+
+**副本的位置**　对 $`P`$，构造一个与 $`Y`$ 等长的副本 $`Y'`$。**在以下所有规则中，对同一个 $`P`$ 都使用同一个 $`Y'`$。**
+
+```math
+\frac{P}{Y'_j \lt a}
+\qquad
+\frac{P}{X_i \lt Y'_j}
+```
+
+**保持从 $`X`$ 出发的边**
+
+```math
+\frac{P \qquad X_i \mathrel{◁}_k Y_j}
+     {X_i \mathrel{◁}_k Y'_j}
+```
+
+**保持 $`Y`$ 内部的次序和边**
+
+```math
+\frac{P \qquad Y_i \lt Y_j}
+     {Y'_i \lt Y'_j}
+\qquad
+\frac{P \qquad Y_i \mathrel{◁}_k Y_j}
+     {Y'_i \mathrel{◁}_k Y'_j}
+```
+
+**保持指向上端点的边**　以上规则中的 $`k`$ 可以是任意一层。只有下面这条将上端点从 $`b`$ 移到 $`a`$ 的规则限于低于 $`n`$ 的层。
+
+```math
+\frac{P \qquad Y_j \mathrel{◁}_m b \qquad m \lt n}
+     {Y'_j \mathrel{◁}_m a}
+```
+
+**例**　假设 $`a \mathrel{◁}_1 b`$ 和 $`a \mathrel{◁}_0 b`$，取 $`n=1`$、$`X=()`$、$`Y=(a)`$。由规则 2 得 $`a \lt b`$，故 $`P=P_1(a,b;(),(a))`$ 成立。由于 $`Y_0=a`$，以下两个结论对同一个点 $`Y'_0`$ 成立。
+
+```math
+\frac{P}{Y'_0 \lt a}
+\qquad
+\frac{P \qquad a \mathrel{◁}_0 b \qquad 0 \lt 1}
+     {Y'_0 \mathrel{◁}_0 a}
+```
+
+### 图式的下降
+
+设 $`\Gamma=(\varphi_0,\ldots,\varphi_{N-1})`$ 是从图式 $`D`$ 的初始假设出发的有限证明。每一行或者读出一个初始假设，或者用先前各行作为前提进行推理。$`\Gamma\vdash\varphi`$ 表示 $`\varphi`$ 在这个证明中出现。
+
+```math
+\Gamma\vdash\varphi
+\iff \exists t\lt N\ (\varphi_t=\varphi).
+```
+
+**下降前后的宽度**　将层数同为 $`h`$ 的两个图式记为 $`D=(w,e)`$ 和 $`E=(v,f)`$。第一个分量是宽度，第二个分量是[初始边的编码](#图式与证明的编码)。
+
+```math
+\mathrm{width}(D)=\lvert V_D\rvert=w,\qquad \mathrm{width}(E)=\lvert V_E\rvert=v.
+```
+
+将 $`E`$ 的点从左到右依次记为 $`c'_0,\ldots,c'_{v-1}`$，给每个点 $`c'_i`$ 赋予标签 $`z_i`$。当 $`v=0`$ 时，标签序列为空。
+
+**下降条件**　设 $`D`$ 的上界为 $`B`$。若能在严格小于它的某个上界 $`B'`$ 之下放置 $`E`$ 的各点，并保持次序和初始边，就记为 $`E\lt_h D`$。具体地说，存在同一个证明 $`\Gamma`$ 和一组标签 $`B',z_0,\ldots,z_{v-1}`$，满足以下所有条件。
 
 ```math
 \begin{aligned}
-R_k(X_i,Y_j) &\implies R_k(X_i,Y'_j), \cr
-Y_i \lt Y_j &\implies Y'_i \lt Y'_j, \cr
-R_k(Y_i,Y_j) &\implies R_k(Y'_i,Y'_j), \cr
-R_m(Y_j,b) &\implies R_m(Y'_j,a) \qquad (m \lt n).
+&\Gamma\vdash B'\lt B, \cr
+&\Gamma\vdash z_i\lt B' && (i\lt v), \cr
+&\Gamma\vdash z_i\lt z_j && (i\lt j\lt v), \cr
+&\Gamma\vdash z_i\mathrel{◁}_k z_j
+  && (k\lt h,\ (i,j)\in A_k(E)).
 \end{aligned}
 ```
 
-$`X`$ 和 $`Y`$ 是有限序列，可以为空，也允许重复。证明 $`a \le Y_j`$ 时，可以证明两个符号相同或严格不等式成立。一次复制同时确定全部输出，同一请求的同一位置总是指向同一个符号。特别地，最后一行将上端点从 $`b`$ 移到 $`a`$。提高一层进行反映，就能保留下一层通往上端点的边。
+宽度无须减小。例如，以 $`a\lt b\lt B`$ 和 $`a\mathrel{◁}_0 b`$ 为初始假设，令 $`Y=(a)`$。起初令 $`X`$ 为空序列，每次复制前把此前复制得到的所有点都放入 $`X`$。对任意 $`v\ge 1`$，均可导出
 
-$`E \lt_h D`$ 表示能从 $`D`$ 的假设出发，用有限证明导出某个 $`B' \lt B`$ 及其下方的一列标签，使这列标签实现 $`E`$ 的全部列序关系和标记。宽度不必减小。
+```math
+z_0\lt\cdots\lt z_{v-1}\lt a\lt B
+```
 
-**例**　若 $`a \lt b \lt B`$ 且 $`R_0(a,b)`$，可将 $`Y=(a)`$ 复制到 $`a`$ 下方。最初令 $`X`$ 为空，随后将已得到的点放入 $`X`$。这样可以在 $`a`$ 下方依次排列任意有限个点。取 $`B'=a`$，即可从宽度为 2 的图式下降到任意有限宽度的无标记图式。若还有 $`R_1(a,b)`$，则在第 1 层复制还能得到 $`R_0(Y'_0,a)`$。
+当 $`v=0`$ 时，只需 $`a\lt B`$。取 $`B'=a`$，即可从宽度为 2 的图式下降到没有初始边且宽度为任意有限值的图式。
 
-### 编码约定
+### 图式与证明的编码
 
-规则和编码以 [CertificateSyntax.lean](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateSyntax.lean) 在标准自然数上的解释为准。图式用 $`(w,e)`$ 表示。$`e`$ 是用哥德尔 $`\beta`$ 函数读取边标记的编码，必须满足 `Forward`。即使不同的 $`e`$ 表示相同的边，也将它们区分开来。边的位置是 $`p(k,p(i,j))`$，其中 $`p(i,j)=(i+j)^2+i`$。该位置的值为 1 表示有标记。
-
-下降关系采用同一文件的 $`\mathrm{Accepted}(h,w,e,w',e')`$。**树的每条边都附有证明。** 将自然数 $`c`$ 解码为 $`(n,\mathrm{pf},\mathrm{labels},b)`$ 和一张有限表，表中记录每行的规则编号与参数。检查 `Trace` 和 `Conclusion`，复制请求还须满足 `Smaller`。将这一检查记为 $`\mathrm{Check}_h(D,E,c)`$。
-
-- 表和元组的外层编码使用向右嵌套的 Mathlib `Nat.pair`。空序列的编码为 0，首项为 $`x`$、余下序列为 $`\mathrm{xs}`$ 时编码为 $`1 + \mathrm{Nat.pair}(x,\mathrm{code}(\mathrm{xs}))`$。整个证书按 $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$ 的顺序编码。$`\mathrm{rows}`$ 是逐行对数列编码得到的序列。规则按 `Rule` 中的声明顺序从 0 开始编号，数值参数也按声明顺序排列。请求展开为 `Request` 的七个分量。长度不符的表不予接受。
-- 检查是原始递归的。$`\beta`$ 是全函数，因此每行的值唯一。`Seen` 搜索此前各行。对列的全称条件只需遍历指定宽度。规则参数从表中读取。在标准自然数上有 $`E \lt_h D \iff \exists c\,\mathrm{Check}_h(D,E,c)`$。因为行数有限，正向只需为每一行附上一个见证。
-- 在标准自然数上，[Checker.lean](../Checker.lean) 中的 `verify_iff` 证明了数值检查 `verify` 与 `Check` 等价。对于非标准模型，[第 5 节](02-upper.md)给比较公式加上条件，要求读入词的每个字母时，所需的 `Accepted` 都成立。
-
-### 下降关系为何良基
-
-对每个 $`h`$，在 $`Z_2`$ 的任意模型中，每个非空图式集合都有关于 $`\lt_h`$ 的极小元。集合和有限性均在模型内部解释。证明用到以下两个事实。
-
-1. [CertificateRank.initial](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateRank.lean) 给出良序 $`W`$ 和一个共同上界，在此上界之下可以实现任意 $`h`$ 层的前向图式。这里多用一层反映。
-2. 给定 $`D`$ 的任意实现和一份通过检查的证明，`transfer` 在同一 $`W`$ 中给出 $`E`$ 的一个实现，其上界严格减小。
-
-对给定的图式集合，用概括公理收集所有能实现其中至少一个图式的上界。达到最小上界的图式就是极小元。这样无需无限次选取最优实现。[Reflection.internalMinimum](../Reflection.lean) 形式化了这一论证。
-
-## 2. 坍缩前的序
-
-### 带有限反映证书的词
-
-令 $`\mathcal D_h`$ 为第 1 节的 $`h`$ 层图式集合。为把图式与证书转换为字母，将 Mathlib 的 `Nat.pair` 记为 $`\pi`$。它与第 1 节确定边的位置所用的 $`p`$ 是两个不同的函数。
+为了在下一节比较词，先固定图式与证明的自然数编码。定义双射 $`\pi\colon\mathbb N^2\to\mathbb N`$ 和单射 $`p\colon\mathbb N^2\to\mathbb N`$ 如下。
 
 ```math
 \pi(i,j)=
@@ -64,8 +161,72 @@ j^2+i & (i \lt j), \cr
 i^2+i+j & (j \le i),
 \end{cases}
 \qquad
-\mathrm{code}((w,e))=\pi(w,e).
+p(i,j)=(i+j)^2+i.
 ```
+
+用 $`\pi`$ 将图式或证明编码为一个数，在证明内部使用 $`p`$。用 Gödel 的 $`\beta`$ 函数读取有限序列的分量。
+
+```math
+\beta(\pi(u,v),t)=u\bmod\bigl(1+(t+1)v\bigr).
+```
+
+设图式 $`D=(w,e)`$ 的宽度为 $`w`$，初始边的编码为 $`e`$。对 $`k\lt h`$，定义
+
+```math
+\begin{aligned}
+A_k(D)&=\{(i,j)\mid i,j\lt w,\ \beta(e,p(k,p(i,j)))=1\}, \cr
+\mathcal D_h
+&=\{D=(w,e)\in\mathbb N^2\mid
+  \forall k\lt h\ \forall(i,j)\in A_k(D)\ (i\lt j)\}, \cr
+\mathrm{code}(D)&=\pi(w,e).
+\end{aligned}
+```
+
+Gödel 的 $`\beta`$ 函数可以编码任意有限序列。因此，无论怎样选取初始边，都存在表示这一选择的 $`e`$。即使所有层的初始边都相同，只要编码 $`e`$ 不同，就视为不同的图式。
+
+**树的每条边都附有下降的证明。** 把所有能见证从 $`D`$ 下降到 $`E`$ 的证明和标签一起编码，所得编码的集合记为 $`\mathcal C_h(D,E)`$。编码方式见[附录](#下降证明的编码)。
+
+```math
+E\lt_h D \iff \mathcal C_h(D,E)\ne\varnothing.
+```
+
+### 良基性的依据
+
+对固定的 $`h`$，使用 Goucher 关于有限图式反映的以下两个结果。将图式 $`D`$ 放入良序 $`(W,\lt_W)`$ 时，把能使各点在其下保持列序和各层初始边的所有上界组成的集合记为 $`U(D)`$。将 $`W`$ 上第 $`k`$ 层的关系记为 $`\mathrel{◁}^{W}_k`$，则有
+
+```math
+b\in U(D) \iff b\in W\ \land
+\exists(z_i)_{i\lt w}\in W^w
+\begin{cases}
+z_i\lt_W b & (i\lt w),\cr
+z_i\lt_W z_j & (i\lt j\lt w),\cr
+z_i\mathrel{◁}^{W}_k z_j & (k\lt h,\ (i,j)\in A_k(D)).
+\end{cases}
+```
+
+存在同时满足以下两个条件的良序 $`W`$ 及各层的关系。
+
+```math
+\begin{aligned}
+&\exists b_0\in W\ \forall D\in\mathcal D_h\ (b_0\in U(D)), \cr
+&E\lt_h D\ \land\ b\in U(D)
+  \implies \exists b'\lt_W b\ (b'\in U(E)).
+\end{aligned}
+```
+
+第一式给出所有图式的共同上界。第二式表明，随着图式下降，可以降低实现图式所需的上界。
+
+对非空的 $`S\subseteq\mathcal D_h`$，令
+
+```math
+b_*=\min_{\lt_W}\{b\in W\mid \exists D\in S\ (b\in U(D))\}
+```
+
+取满足 $`b_*\in U(D)`$ 的 $`D\in S`$。若 $`E\in S`$ 且 $`E\lt_h D`$，则第二式与 $`b_*`$ 的最小性矛盾。因此 $`D`$ 是 $`S`$ 的极小元。这个论证在[第 5 节](02-upper.md)使用的 $`Z_2`$ 的每个模型内部也成立。
+
+## 2. 坍缩前的序
+
+### 带有限反映证书的词
 
 在良序 $`X`$ 中加入比所有元素都小的空位 $`\bot`$，记所得的序为 $`X_\bot`$。一个字母是一个有序对 $`(d,x)\in\mathbb N\times X_\bot`$。$`d`$ 编码图式和证书，$`x`$ 是可以任意填写的标注。
 
@@ -76,7 +237,7 @@ $`T_h(X)`$ 包含空词 $`\varepsilon`$ 和所有满足以下条件的长度为 
 d_0 &= \mathrm{code}(D_0), \cr
 d_i &= \pi(\mathrm{code}(D_i),c_i)
     && (1 \le i \lt \ell), \cr
-&\mathrm{Check}_h(D_{i-1},D_i,c_i)
+&c_i\in\mathcal C_h(D_{i-1},D_i)
     && (1 \le i \lt \ell).
 \end{aligned}
 ```
@@ -156,9 +317,9 @@ S_{J_\omega}(b)
 }
 ```
 
-候选值必须超过 $`t`$ 的所有非空标注，也必须超过仅用小于 $`b`$ 的标注就能写出的所有先行词的坍缩值。取满足这两个条件的最小 $`b`$。右端只引用 $`s\lt_F t`$ 处的值。[FiniteReflection.lean](../FiniteReflection.lean) 中的 `FR.psiFR` 是将 $`F(\Omega)`$ 和 $`\mathrm{need}`$ 代入 [Collapse.lean](../Collapse.lean) 的 `Collapse.Data.psi` 所得的函数。
+候选值必须超过 $`t`$ 的所有非空标注，也必须超过仅用小于 $`b`$ 的标注就能写出的所有先行词的坍缩值。取满足这两个条件的最小 $`b`$。右端只引用 $`s\lt_F t`$ 处的值。
 
-特别地，$`J_\omega`$ 的支集为空，考察范围涵盖所有有限层数的词。主定理中用到的值为
+特别地，$`J_\omega`$ 的支集为空，需要考虑所有有限层数的词。该点的坍缩值为
 
 ```math
 \psi_{\mathrm{FR}}(J_\omega)
@@ -204,7 +365,7 @@ b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
 
 ### 小值示例
 
-当 $`h`$ 为 0 时，最初两个数据 0 和 1 分别是 $`\mathrm{Nat.pair}(0,0)`$ 和 $`\mathrm{Nat.pair}(0,1)`$，都表示宽度为 0 的图式。由于没有可用来开始证明的假设，无法导出 $`B' \lt B`$，所以这两个词都不能延长。省略层数，将数据为 $`d`$、标注为 $`x`$ 的单字母词记为 $`[d,x]`$。
+当 $`h`$ 为 0 时，最初两个数据 0 和 1 分别是 $`\pi(0,0)`$ 和 $`\pi(0,1)`$，都表示宽度为 0 的图式。由于没有可用来开始证明的假设，无法导出 $`B' \lt B`$，所以这两个词都不能延长。省略层数，将数据为 $`d`$、标注为 $`x`$ 的单字母词记为 $`[d,x]`$。
 
 ```math
 \begin{aligned}
@@ -230,7 +391,17 @@ b_{n+1} &= \sup\bigl(\{1\}\cup\{x+2\mid x\lt b_n\}\bigr).
 
 一个项写作 $`P(u)`$。$`u`$ 由层数 $`h`$ 和一个合法词组成。每个字母可留空或填入已经构造的项。允许空词。最终点 $`J_\omega`$ 不出现在项中。以下固定 $`h`$。在片段 $`\mathrm{OT}_h`$ 中，层数限制在 0 至 $`h`$ 之间，**嵌套的项也受此限制**。
 
-将标注中的项替换为各自的值，再对所得参数应用 $`\psi`$，就得到项的值。比较时无需计算序数。$`\mathrm{sub}(u)`$ 表示直接写在 $`u`$ 各字母上的项的集合。
+设 $`u=(i,\langle(d_j,a_j)\rangle_{j\lt\ell})`$。保留空位，将标注中的项替换为各自的值，再进行坍缩。
+
+```math
+\begin{aligned}
+V(\bot)&=\bot,\cr
+V(P(u))&=\psi\bigl(i,\langle(d_j,V(a_j))\rangle_{j\lt\ell}\bigr),\cr
+\mathrm{sub}(u)&=\{a_j\mid j\lt\ell,\ a_j\ne\bot\}.
+\end{aligned}
+```
+
+将 $`V(P(u))\lt V(P(v))`$ 简记为 $`P(u)\lt P(v)`$。比较时可用以下递推式。
 
 ```math
 \begin{aligned}
@@ -260,20 +431,92 @@ s \le J_h,\qquad K(s) \lt a,\qquad a \le \psi(s)
 
 左侧不等式来自无空隙性以及表示根本身的项。右侧不等式由所有参数均小于 $`J_{h+1}`$ 并对项作结构归纳得到。若要恰好得到严格小于 $`\psi(J_h)`$ 的初段，只需在任何位置都不允许 $`J_h`$ 出现，并把所有参数限制在 $`J_h`$ 以下。
 
-## Lean 形式化
+## 附录
 
-| 文件 | Lean 验证的内容 |
-| --- | --- |
-| [Collapse.lean](../Collapse.lean) | 在满足有限支集上界与可数性条件的一般良序上定义 $`\psi`$，证明封闭性、最小性、比较公式、单射性、无空隙性、根的极限、词的极小元 `kb_min` 和项的良基归纳 `terms_wf` |
-| [FiniteReflection.lean](../FiniteReflection.lean) | 证书与下降的对应 `step_iff`，具体的 $`F(\Omega)`$ 的良基性 `head_wf`，坍缩函数 `psiFR`，根的极限 `limit`，[第 6 节](03-lower.md)的下界 `FR.lower` |
-| [Terms.lean](../Terms.lean) | 有限项 $`\mathrm{OT}_h`$ 与值的唯一性，第 4 节的序型上下界 `root_lt_type` 和 `type_le_next`，所有片段的上确界 `sup_types`，从各片段的嵌入得到上界的 `upper_of_covered` |
-| [Compare.lean](../Compare.lean) | 有限项的比较函数 `before`，以及合法项的比较结果与序数大小一致的定理 `before_iff` |
+### 下降证明的编码
 
-## 与已有构造的关系
+下面具体定义第 1 节的 $`\mathcal C_h(D,E)`$。表示点的自然数是符号的编号。要区分编号的大小和证明中导出的点的次序。
 
-- [bms-wo-sigma-1 中的 Por.reflect](https://github.com/koteitan/bms-wo-sigma-1/blob/a5fd68e4825e7134bd5624f930d8243574a73b79/Por/Reflection.lean) 将内部的边和较低层的上端点谓词作为一个有限图式同时反映。第 1 节采用其中的正信息。若 $`Y`$ 含重复项，可对不同的点按升序反映，再恢复原来的索引。固定 $`h`$ 时的可证性使用 `z2_eq_bm4` 的有限层解释。我们没有假设两个关系的外延相同。
-- 坍缩条件属于 [Freund, Π¹₁-Comprehension as a Well-Ordering Principle, 定义 1.2 与命题 2.6](https://arxiv.org/pdf/1809.06759) 中的 Bachmann–Howard 类型。这里选用附有有限反映证明的下降序列作为输入，每个非空标注都是支集的元素。
-- 在理论外固定有限阶段再取上确界的做法参考了[新井论文的定理 1.4](https://arxiv.org/pdf/2311.12459#page=2) 和 [oa-of-pi-n-collection-lean 的对应表](https://github.com/koteitan/oa-of-pi-n-collection-lean/blob/04b889b95cc7d6f319b3175add67936b1acb0b2e/notes/00-paper-map.md)。该论文在此处的 $`Z_2`$ 中包含依赖选择公理。本文固定使用 [Item1SchemaChallenge.Z2](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Source/SchemaChallenge.lean)。我们不主张 $`J_h`$ 与新井的 $`I_N`$ 存在对应关系，也不主张两个 $`\psi`$ 函数逐阶段一致。
+### 点与命题
+
+将上界 $`B`$ 的编号定为 0，点 $`c_i`$ 的编号定为 $`1+p(0,i)`$。下文用同一个字母表示点及其编号。将一次有限反映的请求写成
+
+```math
+r=(n,a,b,u,v,f,g),\qquad
+X_i=\beta(f,i)\ (i\lt u),\qquad
+Y_j=\beta(g,j)\ (j\lt v)
+```
+
+其中 $`u,v`$ 分别为 $`X,Y`$ 的长度。将请求的编号 $`q_r`$ 和副本中各点的编号定义如下。
+
+```math
+\begin{aligned}
+q_r &= p(n,p(a,p(b,p(p(u,f),p(v,g))))), \cr
+Y'_j &= 1+p(1,p(q_r,j)) \qquad (j\lt v).
+\end{aligned}
+```
+
+两个请求相同是指包括序列编码 $`f,g`$ 在内的七个分量都相同。使用请求时，对每个 $`j\lt v`$ 还要求满足以下关于**编号大小**的条件。
+
+```math
+\max\bigl(\{a,b\}\cup\{X_i\mid i\lt u\}\cup\{Y_i\mid i\lt v\}\bigr)
+\lt Y'_j.
+```
+
+例如，$`Y'_j`$ 的编号大于 $`a`$ 的编号，而在点的次序中可导出 $`Y'_j\lt a`$。
+
+用 $`\prec_s`$ 统一表示次序和各层的边。$`P_r`$ 表示第 1 节中对应于请求 $`r`$ 的共同前提。将命题 $`\varphi`$ 的编号记为 $`[\varphi]`$。
+
+```math
+\begin{aligned}
+x\prec_0 y &\iff x\lt y, \cr
+x\prec_{k+1} y &\iff x\mathrel{◁}_k y, \cr
+[x\prec_s y] &= p(0,p(s,p(x,y))), \cr
+[P_r] &= p(1,q_r).
+\end{aligned}
+```
+
+### 推理记录
+
+在证明的第 $`t`$ 行记录结论 $`\varphi_t`$ 以及表示所用规则及其参数的有限序列 $`L_t`$。表中的 $`r`$ 表示依次列出的七个分量。右栏要求的命题必须出现在第 $`t`$ 行之前。各下标均限于相应序列的范围。
+
+| $`L_t`$ | $`\varphi_t`$ | 所需条件或先前的行 |
+| --- | --- | --- |
+| $`(0,i,j)`$ | $`c_i\lt c_j`$ | $`i\lt j\lt w`$ |
+| $`(1,i)`$ | $`c_i\lt B`$ | $`i\lt w`$ |
+| $`(2,k,i,j)`$ | $`c_i\mathrel{◁}_k c_j`$ | $`(i,j)\in A_k(D)`$ |
+| $`(3,s,x,y,z)`$ | $`x\prec_s z`$ | $`x\prec_s y,\ y\prec_s z`$ |
+| $`(4,k,x,y)`$ | $`x\lt y`$ | $`x\mathrel{◁}_k y`$ |
+| $`(5,r)`$ | $`P_r`$ | $`a\mathrel{◁}_n b`$、所有分量的位置条件、编号大小的条件 |
+| $`(6,r,i,j,X_i)`$ | $`X_i\lt Y'_j`$ | $`P_r`$ |
+| $`(7,r,j)`$ | $`Y'_j\lt a`$ | $`P_r`$ |
+| $`(8,r,i,j,X_i,Y_j,k)`$ | $`X_i\mathrel{◁}_k Y'_j`$ | $`P_r,\ X_i\mathrel{◁}_k Y_j`$ |
+| $`(9,r,i,j,Y_i,Y_j,s)`$ | $`Y'_i\prec_s Y'_j`$ | $`P_r,\ Y_i\prec_s Y_j`$ |
+| $`(10,r,j,Y_j,m)`$ | $`Y'_j\mathrel{◁}_m a`$ | $`P_r,\ Y_j\mathrel{◁}_m b,\ m\lt n`$ |
+
+### 整个证明的编码
+
+用 $`\lambda`$ 表示有限序列的编码。$`x::L`$ 表示在 $`L`$ 的开头加上 $`x`$ 所得的序列。
+
+```math
+\lambda(())=0,\qquad
+\lambda(x::L)=1+\pi(x,\lambda(L)).
+```
+
+用数 $`d`$ 记录一个共 $`N`$ 行的证明中各行的结论，用数 $`l`$ 记录下降目标 $`E`$ 的各点的标签。这里记 $`w'=\mathrm{width}(E)`$。
+
+```math
+\begin{aligned}
+\beta(d,t)&=[\varphi_t] && (t\lt N), \cr
+\beta(l,i)&=z_i && (i\lt w'), \cr
+T&=\lambda\bigl((\lambda(L_t))_{t\lt N}\bigr), \cr
+c&=\pi(N,\pi(d,\pi(l,\pi(B',T)))).
+\end{aligned}
+```
+
+$`\mathcal C_h(D,E)`$ 是满足下列要求的所有 $`c`$ 组成的集合。每一行都满足上表的条件，并且 $`\Gamma=(\varphi_t)_{t\lt N}`$ 与 $`B',(z_i)_{i\lt w'}`$ 满足第 1 节的四个下降条件。行数或参数个数不符的编码均排除在外。
+
+要判断命题 $`\varphi`$ 是否在先前的行中出现，只需检查 $`\exists i\lt t\ (\beta(d,i)=[\varphi])`$。各规则的参数都包含在 $`L_t`$ 中，对序列所有分量的检查也以序列长度为界。因此 $`c\in\mathcal C_h(D,E)`$ 可用原始递归方法判定。
 
 ---
 

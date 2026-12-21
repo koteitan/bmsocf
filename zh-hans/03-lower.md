@@ -4,9 +4,11 @@
 
 [概述](../README-zh-hans.md) | [有限反映与坍缩函数的定义](01-def.md) | [上界](02-upper.md)
 
-到这里才用到 BM4 的展开。迭代 Koteitan 的 Bashicu 矩阵数学定义中的父关系，得到祖先关系并加以标记。我们考虑参数为任意自然数、确实改变矩阵的所有展开，无需使用定义大数的激活函数。序型的比较采用去除全零行的 [GeneratedArray](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Source/Foundation/BMS/WellFoundedness.lean) 和 `GeneratedStrictDescent`。
+到这里才用到 BM4 的展开。我们考虑参数为任意自然数、确实改变矩阵的所有展开，无需使用定义大数的激活函数。序型的比较采用去除全零行的 [GeneratedArray](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Source/Foundation/BMS/WellFoundedness.lean) 和 `GeneratedStrictDescent`。
 
-将行数不超过 $`h`$ 的矩阵 $`M`$ 映到由列序和各层祖先标记组成的图式 $`D_h(M)`$。展开不会增加行数。由 [expansionAccepted](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/StandardCertificate.lean)，每次真正的展开都有如下下降的证明。
+将行数不超过 $`h`$ 的矩阵 $`M`$ 的各列从左到右依次作为图式 $`D_h(M)`$ 的点。[第 1 节](01-def.md#图式与初始假设)的初始边集合 $`A_k(D_h(M))`$ 由所有满足以下条件的数对 $`(i,j)`$ 组成。从第 $`j`$ 列出发，沿第 $`k`$ 行的父关系追溯一次或多次，就能到达第 $`i`$ 列。父关系采用 Koteitan 的《Bashicu 矩阵的数学定义》。行和列均从 0 开始计数，不存在的行的初始边集合为空。
+
+展开不会增加行数。由 [expansionAccepted](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/StandardCertificate.lean)，每次真正的展开都有如下下降的证明。
 
 ```math
 D_h(M[n]) \lt_h D_h(M)
