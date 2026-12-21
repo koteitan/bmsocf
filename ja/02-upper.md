@@ -19,7 +19,7 @@ A(\bot) &= 0, \qquad A(t)=E(t).
 \end{aligned}
 ```
 
-$`E`$ は単射であり、合法な項の符号はちょうど `Codes.Active h` を満たす数である。項の比較、語の比較、語の全書き込みがある項より小さいかの検査を同時に行う。どの再帰呼出しでも入力の二つの符号の和が減る。そこで和の小さい順に計算した表を参照できる。[1 節](01-def.md)の証明書検査を含め、合法性と比較は原始再帰的である。
+$`E`$ は単射であり、合法な項の符号はちょうど `Codes.Active h` を満たす数である。項の比較、語の比較、語の全書き込みがある項より小さいかの検査を同時に行う。どの再帰呼出しでも入力の二つの符号の和が減る。そこで和の小さい順に計算した表を参照できる。[付録](01-def.md#降下の証明の符号化)の証明書検査を含め、合法性と比較は原始再帰的である。
 
 合法な項以外の数を先頭に自然数順で置き、その後に合法な項の符号を [4 節](01-def.md)の順序で並べる。この比較を $`R_h`$ とする。空欄を表す 0 はどの合法な項よりも小さい。語の途中では、残りの語に直前の図式の符号も添える。先頭か途中かで同じ数の読み方が変わるためである。
 
@@ -48,16 +48,22 @@ $`E`$ は単射であり、合法な項の符号はちょうど `Codes.Active h`
 
 ```math
 \begin{aligned}
-\psi(J_h) &\lt \operatorname{otp}(\mathrm{OT}_h) \le \lvert Z_2\rvert, \cr
-\psi(J_\omega) &= \sup_{h\lt\omega}\operatorname{otp}(\mathrm{OT}_h)
+\psi(J_h) &\lt \mathrm{otp}(\mathrm{OT}_h) \le \lvert Z_2\rvert, \cr
+\psi(J_\omega) &= \sup_{h\lt\omega}\mathrm{otp}(\mathrm{OT}_h)
 \le \lvert Z_2\rvert.
 \end{aligned}
 ```
 
 ## Lean による形式化
 
+[1〜4 節](01-def.md)の定義と、上界の証明に使うファイルをまとめる。
+
 | ファイル | Lean で検査した内容 |
 | --- | --- |
+| [Collapse.lean](../Collapse.lean) | 有限支持の上限と可算性の条件を持つ一般の整列順序での $`\psi`$ の定義、閉包と最小性、比較式、単射性、抜けがないこと、根の極限、語の極小元 `kb_min`、項の整礎性の帰納法 `terms_wf` |
+| [FiniteReflection.lean](../FiniteReflection.lean) | 証明書と降下の対応 `step_iff`、具体的な $`F(\Omega)`$ の整礎性 `head_wf`、崩壊関数 `psiFR`、根の極限 `limit`、[6 節](03-lower.md)の下界 `FR.lower` |
+| [Terms.lean](../Terms.lean) | 有限項 $`\mathrm{OT}_h`$ と値の一意性、4 節の順序型の上下界 `root_lt_type` と `type_le_next`、全断片の上限 `sup_types`、各断片の埋め込みから上界を得る `upper_of_covered` |
+| [Compare.lean](../Compare.lean) | 有限項の比較関数 `before` と、合法な項では比較結果が順序数の大小に一致すること `before_iff` |
 | [Internal.lean](../Internal.lean) | モデル内で図式から語へ、語から項へ極小元原理を移す `words`、`terms`、`minimum` |
 | [Arithmetic.lean](../Arithmetic.lean) | 数の関数と条件を算術式で表し、各モデルでの解釈を証明 |
 | [Guard.lean](../Guard.lean) | 条件つき比較の最小元原理 `guarded_minimum`、Hilbert 証明 `Tables.proof`、`Presentation` の構成 |
@@ -67,7 +73,26 @@ $`E`$ は単射であり、合法な項の符号はちょうど `Codes.Active h`
 | [Recursive.lean](../Recursive.lean) | 数の符号での合法性と比較の原始再帰性 `activePR`、`ltPR`、`lexPR` |
 | [Upper.lean](../Upper.lean) | 各断片の埋め込み `FR.covered`、上界 `FR.upper`、主定理 `FR.equality` |
 
+[付録の証明書](01-def.md#降下の証明の符号化)の規則番号と [FiniteReflection.lean](../FiniteReflection.lean#L42-L68) の対応は次の通りである。
+
+| 番号 | 役割 | 行の種類 |
+| --- | --- | --- |
+| 0–2 | 初期仮定の読み出し | `order`、`bounded`、`ancestor` |
+| 3–4 | 推移律、辺から順序を得る規則 | `trans`、`forget` |
+| 5 | 有限反映の共通の前提 $`P`$ を確認 | `prepare` |
+| 6–10 | コピーの位置と辺を得る | `prefixOrder`、`imageBound`、`prefixRow`、`inside`、`boundary` |
+
+コピーの内部の順序と辺の保存は、どちらも `inside` で扱う。規則と降下の定義は [CertificateSyntax.lean](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateSyntax.lean) の `Rule` と `Accepted` に従う。
+
+[1 節の整礎性](01-def.md#整礎性の根拠)の共通の上界は [CertificateRank.initial](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateRank.lean#L26)、上界の降下は [CertificateTraceSound.transfer](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateTraceSound.lean#L50) を使う。[Reflection.internalMinimum](../Reflection.lean) がモデル内の極小元の存在を示す。
+
 ここでの再帰性は Lean の `PrimrecRel` や `ComputablePred` による証明である。`Compare.lean` の `before` は直接実行できる。証明書の検査と合法性は命題として定義しており、検査用の実行ファイルは含めていない。
+
+## 既存の構成との関係
+
+- [bms-wo-sigma-1 の Por.reflect](https://github.com/koteitan/bms-wo-sigma-1/blob/a5fd68e4825e7134bd5624f930d8243574a73b79/Por/Reflection.lean) は、内部の辺と低い層の上端述語を一つの有限図式として反映する。1 節ではそのうち正の情報を使った。重複のある $`Y`$ は、異なる点を昇順に並べて反映し、元の添字に戻せばよい。固定 $`h`$ での証明可能性には `z2_eq_bm4` の有限層の解釈を使った。二つの関係の外延が等しいという仮定はない。
+- 崩壊の条件は [Freund, Π¹₁-Comprehension as a Well-Ordering Principle, 定義 1.2 と命題 2.6](https://arxiv.org/pdf/1809.06759) の Bachmann–Howard 型である。ここでの選択は、入力を有限反映の証明つき降下列にし、各文字に支持を置いた点にある。
+- [新井氏の論文の定理 1.4](https://arxiv.org/pdf/2311.12459#page=2) と [oa-of-pi-n-collection-lean の対応表](https://github.com/koteitan/oa-of-pi-n-collection-lean/blob/04b889b95cc7d6f319b3175add67936b1acb0b2e/notes/00-paper-map.md) から、有限段階を外で固定し、その上限を取る形を参考にした。論文の同箇所では $`Z_2`$ に従属選択を含めている。本稿の理論は [Item1SchemaChallenge.Z2](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Source/SchemaChallenge.lean) に固定した。$`J_h`$ と新井氏の $`I_N`$ の対応、二つの $`\psi`$ の各段での一致は主張しない。
 
 ---
 

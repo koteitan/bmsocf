@@ -36,10 +36,10 @@ $`E \lt_h D`$ 表示能從 $`D`$ 的假設出發，用有限證明導出某個 $
 
 規則和編碼以 [CertificateSyntax.lean](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateSyntax.lean) 在標準自然數上的解釋為準。圖式用 $`(w,e)`$ 表示。$`e`$ 是用哥德爾 $`\beta`$ 函數讀取邊標記的編碼，必須滿足 `Forward`。即使不同的 $`e`$ 表示相同的邊，也將它們區分開來。邊的位置是 $`p(k,p(i,j))`$，其中 $`p(i,j)=(i+j)^2+i`$。該位置的值為 1 表示有標記。
 
-下降關係採用同一檔案的 $`\operatorname{Accepted}(h,w,e,w',e')`$。**樹的每條邊都附有證明。** 將自然數 $`c`$ 解碼為 $`(n,\mathrm{pf},\mathrm{labels},b)`$ 和一張有限表格，表中記錄每行的規則編號與參數。檢查 `Trace` 和 `Conclusion`，複製請求還須滿足 `Smaller`。將這一檢查記為 $`\operatorname{Check}_h(D,E,c)`$。
+下降關係採用同一檔案的 $`\mathrm{Accepted}(h,w,e,w',e')`$。**樹的每條邊都附有證明。** 將自然數 $`c`$ 解碼為 $`(n,\mathrm{pf},\mathrm{labels},b)`$ 和一張有限表格，表中記錄每行的規則編號與參數。檢查 `Trace` 和 `Conclusion`，複製請求還須滿足 `Smaller`。將這一檢查記為 $`\mathrm{Check}_h(D,E,c)`$。
 
-- 表和元組的外層編碼使用向右巢狀的 Mathlib `Nat.pair`。空序列的編碼為 0，首項為 $`x`$、餘下序列為 $`\mathrm{xs}`$ 時編碼為 $`1 + \operatorname{Nat.pair}(x,\operatorname{code}(\mathrm{xs}))`$。整個證書按 $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$ 的順序編碼。$`\mathrm{rows}`$ 是逐行對數列編碼得到的序列。規則按 `Rule` 中的宣告順序從 0 開始編號，數值參數也按宣告順序排列。請求展開為 `Request` 的七個分量。長度不符的表不予接受。
-- 檢查是原始遞迴的。$`\beta`$ 是全函數，因此每行的值唯一。`Seen` 搜尋此前各行。對列的全稱條件只需遍歷指定寬度。規則參數從表中讀取。在標準自然數上有 $`E \lt_h D \iff \exists c\,\operatorname{Check}_h(D,E,c)`$。因為行數有限，正向只需為每一行附上一個見證。
+- 表和元組的外層編碼使用向右巢狀的 Mathlib `Nat.pair`。空序列的編碼為 0，首項為 $`x`$、餘下序列為 $`\mathrm{xs}`$ 時編碼為 $`1 + \mathrm{Nat.pair}(x,\mathrm{code}(\mathrm{xs}))`$。整個證書按 $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$ 的順序編碼。$`\mathrm{rows}`$ 是逐行對數列編碼得到的序列。規則按 `Rule` 中的宣告順序從 0 開始編號，數值參數也按宣告順序排列。請求展開為 `Request` 的七個分量。長度不符的表不予接受。
+- 檢查是原始遞迴的。$`\beta`$ 是全函數，因此每行的值唯一。`Seen` 搜尋此前各行。對列的全稱條件只需遍歷指定寬度。規則參數從表中讀取。在標準自然數上有 $`E \lt_h D \iff \exists c\,\mathrm{Check}_h(D,E,c)`$。因為行數有限，正向只需為每一行附上一個見證。
 - 在標準自然數上，[Checker.lean](../Checker.lean) 中的 `verify_iff` 證明了數值檢查 `verify` 與 `Check` 等價。對於非標準模型，[第 5 節](02-upper.md)給比較公式加上條件，要求讀入詞的每個字母時，所需的 `Accepted` 都成立。
 
 ### 下降關係為何良基
@@ -64,7 +64,7 @@ j^2+i & (i \lt j), \cr
 i^2+i+j & (j \le i),
 \end{cases}
 \qquad
-\operatorname{code}((w,e))=\pi(w,e).
+\mathrm{code}((w,e))=\pi(w,e).
 ```
 
 在良序 $`X`$ 中加入比所有元素都小的空位 $`\bot`$，記所得的序為 $`X_\bot`$。一個字母是一個有序對 $`(d,x)\in\mathbb N\times X_\bot`$。$`d`$ 編碼圖式和證書，$`x`$ 是可以任意填寫的標註。
@@ -73,10 +73,10 @@ $`T_h(X)`$ 包含空詞 $`\varepsilon`$ 和所有滿足以下條件的長度為 
 
 ```math
 \begin{aligned}
-d_0 &= \operatorname{code}(D_0), \cr
-d_i &= \pi(\operatorname{code}(D_i),c_i)
+d_0 &= \mathrm{code}(D_0), \cr
+d_i &= \pi(\mathrm{code}(D_i),c_i)
     && (1 \le i \lt \ell), \cr
-&\operatorname{Check}_h(D_{i-1},D_i,c_i)
+&\mathrm{Check}_h(D_{i-1},D_i,c_i)
     && (1 \le i \lt \ell).
 \end{aligned}
 ```
@@ -122,11 +122,11 @@ F(X) &= \left(\sum_{h\lt\omega} T_h(X)\right)+\{J_\omega\},
 K\bigl(h,\langle(d_i,x_i)\rangle_{i\lt\ell}\bigr)
   &= \{x_i\mid i\lt\ell,\ x_i\ne\bot\}, \cr
 K(J_h)&=K(J_\omega)=\varnothing, \cr
-\operatorname{need}(t)&=\sup\{\xi+1\mid \xi\in K(t)\}.
+\mathrm{need}(t)&=\sup\{\xi+1\mid \xi\in K(t)\}.
 \end{aligned}
 ```
 
-空集的上確界取 0。例如，標註為 $`\bot,3,\omega`$ 時，下界為 $`\omega+1`$。$`K(t)\lt b`$ 表示所有非空標註均小於 $`b`$，等價於 $`\operatorname{need}(t)\le b`$。
+空集的上確界取 0。例如，標註為 $`\bot,3,\omega`$ 時，下界為 $`\omega+1`$。$`K(t)\lt b`$ 表示所有非空標註均小於 $`b`$，等價於 $`\mathrm{need}(t)\le b`$。
 
 ### 沿有限反映樹遞迴
 
@@ -149,14 +149,14 @@ S_{J_\omega}(b)
 \psi_{\mathrm{FR}}(t)
 = \min\left\{ b\lt\Omega \;\middle|\;
 \begin{aligned}
-&\operatorname{need}(t)\le b \cr
+&\mathrm{need}(t)\le b \cr
 &{}\land \forall s\in S_t(b)\;\bigl(\psi_{\mathrm{FR}}(s)\lt b\bigr)
 \end{aligned}
 \right\}
 }
 ```
 
-候選值必須超過 $`t`$ 的所有非空標註，也必須超過僅用小於 $`b`$ 的標註就能寫出的所有先行詞的坍縮值。取滿足這兩個條件的最小 $`b`$。右端只引用 $`s\lt_F t`$ 處的值。[FiniteReflection.lean](../FiniteReflection.lean) 中的 `FR.psiFR` 是將 $`F(\Omega)`$ 和 $`\operatorname{need}`$ 代入 [Collapse.lean](../Collapse.lean) 的 `Collapse.Data.psi` 所得的函數。
+候選值必須超過 $`t`$ 的所有非空標註，也必須超過僅用小於 $`b`$ 的標註就能寫出的所有先行詞的坍縮值。取滿足這兩個條件的最小 $`b`$。右端只引用 $`s\lt_F t`$ 處的值。[FiniteReflection.lean](../FiniteReflection.lean) 中的 `FR.psiFR` 是將 $`F(\Omega)`$ 和 $`\mathrm{need}`$ 代入 [Collapse.lean](../Collapse.lean) 的 `Collapse.Data.psi` 所得的函數。
 
 特別地，$`J_\omega`$ 的支集為空，考察範圍涵蓋所有有限層數的詞。主定理中用到的值為
 
@@ -172,8 +172,8 @@ S_{J_\omega}(b)
 
 ```math
 \begin{aligned}
-\alpha_t &= \operatorname{otp}\bigl(\{s\in F(\Omega)\mid s\lt_F t\},\lt_F\bigr), \cr
-\widehat\psi_{\mathrm{FR}} &\colon \operatorname{otp}(F(\Omega))\to\Omega,
+\alpha_t &= \mathrm{otp}\bigl(\{s\in F(\Omega)\mid s\lt_F t\},\lt_F\bigr), \cr
+\widehat\psi_{\mathrm{FR}} &\colon \mathrm{otp}(F(\Omega))\to\Omega,
 &\widehat\psi_{\mathrm{FR}}(\alpha_t)&=\psi_{\mathrm{FR}}(t).
 \end{aligned}
 ```
@@ -186,7 +186,7 @@ S_{J_\omega}(b)
 
 ```math
 \begin{aligned}
-b_0 &= \operatorname{need}(t), \cr
+b_0 &= \mathrm{need}(t), \cr
 b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
 \psi(t) &= \sup_{n\lt\omega} b_n.
 \end{aligned}
@@ -194,7 +194,7 @@ b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
 
 若 $`b`$ 可數，則 $`S_t(b)`$ 可數，因為其中的有限詞只用到自然數、小於 $`b`$ 的序數和空位。因此每一步的值及其上確界 $`B=\sup_{n\lt\omega}b_n`$ 均可數。
 
-設 $`s\in S_t(B)`$。支集是有限的，所以 $`\operatorname{need}(s)`$ 為 0 或後繼序數。因此若 $`\operatorname{need}(s)\le B`$，就有某個 $`n`$ 使 $`\operatorname{need}(s)\le b_n`$。此時 $`\psi(s)\lt b_{n+1}\le B`$，故 $`B`$ 滿足定義中的條件。反過來，對任何滿足條件的 $`b`$，由歸納法得到 $`b_n\le b`$。因此 $`B`$ 是最小值。
+設 $`s\in S_t(B)`$。支集是有限的，所以 $`\mathrm{need}(s)`$ 為 0 或後繼序數。因此若 $`\mathrm{need}(s)\le B`$，就有某個 $`n`$ 使 $`\mathrm{need}(s)\le b_n`$。此時 $`\psi(s)\lt b_{n+1}\le B`$，故 $`B`$ 滿足定義中的條件。反過來，對任何滿足條件的 $`b`$，由歸納法得到 $`b_n\le b`$。因此 $`B`$ 是最小值。
 
 ### 各根的極限
 
@@ -204,7 +204,7 @@ b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
 
 ### 小值示例
 
-當 $`h`$ 為 0 時，最初兩個資料 0 和 1 分別是 $`\operatorname{Nat.pair}(0,0)`$ 和 $`\operatorname{Nat.pair}(0,1)`$，都表示寬度為 0 的圖式。由於沒有可用來開始證明的假設，無法導出 $`B' \lt B`$，所以這兩個詞都不能延長。省略層數，將資料為 $`d`$、標註為 $`x`$ 的單字母詞記為 $`[d,x]`$。
+當 $`h`$ 為 0 時，最初兩個資料 0 和 1 分別是 $`\mathrm{Nat.pair}(0,0)`$ 和 $`\mathrm{Nat.pair}(0,1)`$，都表示寬度為 0 的圖式。由於沒有可用來開始證明的假設，無法導出 $`B' \lt B`$，所以這兩個詞都不能延長。省略層數，將資料為 $`d`$、標註為 $`x`$ 的單字母詞記為 $`[d,x]`$。
 
 ```math
 \begin{aligned}
@@ -230,13 +230,13 @@ b_{n+1} &= \sup\bigl(\{1\}\cup\{x+2\mid x\lt b_n\}\bigr).
 
 一個項寫作 $`P(u)`$。$`u`$ 由層數 $`h`$ 和一個合法詞組成。每個字母可留空或填入已經構造的項。允許空詞。最終點 $`J_\omega`$ 不出現在項中。以下固定 $`h`$。在片段 $`\mathrm{OT}_h`$ 中，層數限制在 0 至 $`h`$ 之間，**巢狀的項也受此限制**。
 
-將標註中的項替換為各自的值，再對所得參數應用 $`\psi`$，就得到項的值。比較時無需計算序數。$`\operatorname{sub}(u)`$ 表示直接寫在 $`u`$ 各字母上的項的集合。
+將標註中的項替換為各自的值，再對所得參數應用 $`\psi`$，就得到項的值。比較時無需計算序數。$`\mathrm{sub}(u)`$ 表示直接寫在 $`u`$ 各字母上的項的集合。
 
 ```math
 \begin{aligned}
 P(u) \lt P(v) \iff {}&
-\bigl(u \lt_F v \land \forall a \in \operatorname{sub}(u)\, (a \lt P(v))\bigr) \cr
-&{}\lor \bigl(\exists b \in \operatorname{sub}(v)\, (P(u)=b \lor P(u) \lt b)\bigr).
+\bigl(u \lt_F v \land \forall a \in \mathrm{sub}(u)\, (a \lt P(v))\bigr) \cr
+&{}\lor \bigl(\exists b \in \mathrm{sub}(v)\, (P(u)=b \lor P(u) \lt b)\bigr).
 \end{aligned}
 ```
 
@@ -255,7 +255,7 @@ s \le J_h,\qquad K(s) \lt a,\qquad a \le \psi(s)
 **片段的上端**　若將 $`P(J_h)`$ 本身寫在一個字母上，所得的值就超過 $`\psi(J_h)`$。因此對整個 $`\mathrm{OT}_h`$ 使用如下估計。
 
 ```math
-\psi(J_h) \lt \operatorname{otp}(\mathrm{OT}_h) \le \psi(J_{h+1}).
+\psi(J_h) \lt \mathrm{otp}(\mathrm{OT}_h) \le \psi(J_{h+1}).
 ```
 
 左側不等式來自無空隙性以及表示根本身的項。右側不等式由所有參數均小於 $`J_{h+1}`$ 並對項作結構歸納得到。若要恰好得到嚴格小於 $`\psi(J_h)`$ 的初段，只需在任何位置都不允許 $`J_h`$ 出現，並把所有參數限制在 $`J_h`$ 以下。

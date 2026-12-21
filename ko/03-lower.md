@@ -14,10 +14,10 @@ D_h(M[n]) \lt_h D_h(M)
 
 여기서 쓰는 반영은 [1절](01-def.md)의 동시 복사다. 나쁜 부분의 각 열을 따로 반영하면 열 사이의 변이 보존된다는 보장이 없다.
 
-$`\rho_h(D) = \sup \{\rho_h(E)+1 \mid E \lt_h D\}`$로 둔다. 생성된 행렬 $`M`$의 BM4에서의 위치를 $`\operatorname{pos}(M)`$라 하면 다음이 성립한다.
+$`\rho_h(D) = \sup \{\rho_h(E)+1 \mid E \lt_h D\}`$로 둔다. 생성된 행렬 $`M`$의 BM4에서의 위치를 $`\mathrm{pos}(M)`$라 하면 다음이 성립한다.
 
 ```math
-\operatorname{pos}(M) \le \rho_h(D_h(M)).
+\mathrm{pos}(M) \le \rho_h(D_h(M)).
 ```
 
 실제로 $`M`$보다 작은 행렬은 행렬이 실제로 바뀌는 전개를 유한 번 반복하여 얻을 수 있다. 따라서 그 도식의 랭크가 엄격히 작다. $`M`$에 대한 정초 귀납법으로 결론이 따른다.
@@ -26,7 +26,7 @@ $`\rho_h(D) = \sup \{\rho_h(E)+1 \mid E \lt_h D\}`$로 둔다. 생성된 행렬 
 
 ```math
 \begin{aligned}
-\lvert Z_2\rvert &= \operatorname{otp}(\mathrm{BM4}) \cr
+\lvert Z_2\rvert &= \mathrm{otp}(\mathrm{BM4}) \cr
 &\le \sup_{h \lt \omega}\ \sup_{D \in \mathcal D_h} \bigl(\rho_h(D)+1\bigr) \cr
 &\le \sup_{h \lt \omega} \psi(J_h) \cr
 &= \psi(J_\omega).
@@ -43,7 +43,7 @@ $`\rho_h(D) = \sup \{\rho_h(E)+1 \mid E \lt_h D\}`$로 둔다. 생성된 행렬 
 \begin{aligned}
 \lvert Z_2\rvert &= \delta = \psi_{\mathrm{FR}}(J_\omega) \cr
 &= \sup_{h \lt \omega} \psi_{\mathrm{FR}}(J_h) \cr
-&= \sup_{h \lt \omega} \operatorname{otp}(\mathrm{OT}_h).
+&= \sup_{h \lt \omega} \mathrm{otp}(\mathrm{OT}_h).
 \end{aligned}
 ```
 

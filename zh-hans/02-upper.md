@@ -48,8 +48,8 @@ $`E`$ 是单射，合法项的编码恰好是满足 `Codes.Active h` 的数。�
 
 ```math
 \begin{aligned}
-\psi(J_h) &\lt \operatorname{otp}(\mathrm{OT}_h) \le \lvert Z_2\rvert, \cr
-\psi(J_\omega) &= \sup_{h\lt\omega}\operatorname{otp}(\mathrm{OT}_h)
+\psi(J_h) &\lt \mathrm{otp}(\mathrm{OT}_h) \le \lvert Z_2\rvert, \cr
+\psi(J_\omega) &= \sup_{h\lt\omega}\mathrm{otp}(\mathrm{OT}_h)
 \le \lvert Z_2\rvert.
 \end{aligned}
 ```

@@ -14,10 +14,10 @@ D_h(M[n]) \lt_h D_h(M)
 
 这里用到的反映就是[第 1 节](01-def.md)的同时复制。若分别反映坏块的各列，就无法保证列之间的边得到保留。
 
-令 $`\rho_h(D) = \sup \{\rho_h(E)+1 \mid E \lt_h D\}`$。将生成矩阵 $`M`$ 在 BM4 中的位置记为 $`\operatorname{pos}(M)`$，则
+令 $`\rho_h(D) = \sup \{\rho_h(E)+1 \mid E \lt_h D\}`$。将生成矩阵 $`M`$ 在 BM4 中的位置记为 $`\mathrm{pos}(M)`$，则
 
 ```math
-\operatorname{pos}(M) \le \rho_h(D_h(M)).
+\mathrm{pos}(M) \le \rho_h(D_h(M)).
 ```
 
 事实上，每个小于 $`M`$ 的矩阵都可通过有限次真正的展开得到，因此相应图式的秩严格减小。对 $`M`$ 作良基归纳即可。
@@ -26,7 +26,7 @@ D_h(M[n]) \lt_h D_h(M)
 
 ```math
 \begin{aligned}
-\lvert Z_2\rvert &= \operatorname{otp}(\mathrm{BM4}) \cr
+\lvert Z_2\rvert &= \mathrm{otp}(\mathrm{BM4}) \cr
 &\le \sup_{h \lt \omega}\ \sup_{D \in \mathcal D_h} \bigl(\rho_h(D)+1\bigr) \cr
 &\le \sup_{h \lt \omega} \psi(J_h) \cr
 &= \psi(J_\omega).
@@ -43,7 +43,7 @@ D_h(M[n]) \lt_h D_h(M)
 \begin{aligned}
 \lvert Z_2\rvert &= \delta = \psi_{\mathrm{FR}}(J_\omega) \cr
 &= \sup_{h \lt \omega} \psi_{\mathrm{FR}}(J_h) \cr
-&= \sup_{h \lt \omega} \operatorname{otp}(\mathrm{OT}_h).
+&= \sup_{h \lt \omega} \mathrm{otp}(\mathrm{OT}_h).
 \end{aligned}
 ```
 

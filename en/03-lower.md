@@ -14,10 +14,10 @@ D_h(M[n]) \lt_h D_h(M)
 
 The reflection used here is the simultaneous copy of [§1](01-def.md). Reflecting each column of the bad part separately would not guarantee preservation of edges between columns.
 
-Put $`\rho_h(D) = \sup \{\rho_h(E)+1 \mid E \lt_h D\}`$. If the position of a generated matrix $`M`$ in BM4 is $`\operatorname{pos}(M)`$, then
+Put $`\rho_h(D) = \sup \{\rho_h(E)+1 \mid E \lt_h D\}`$. If the position of a generated matrix $`M`$ in BM4 is $`\mathrm{pos}(M)`$, then
 
 ```math
-\operatorname{pos}(M) \le \rho_h(D_h(M)).
+\mathrm{pos}(M) \le \rho_h(D_h(M)).
 ```
 
 Indeed, every matrix below $`M`$ is obtained by finitely many proper expansions and therefore has strictly smaller diagram rank. The inequality follows by well-founded induction on $`M`$.
@@ -26,7 +26,7 @@ Fix a diagram $`D`$. For every legal word $`t`$ ending in this diagram with all 
 
 ```math
 \begin{aligned}
-\lvert Z_2\rvert &= \operatorname{otp}(\mathrm{BM4}) \cr
+\lvert Z_2\rvert &= \mathrm{otp}(\mathrm{BM4}) \cr
 &\le \sup_{h \lt \omega}\ \sup_{D \in \mathcal D_h} \bigl(\rho_h(D)+1\bigr) \cr
 &\le \sup_{h \lt \omega} \psi(J_h) \cr
 &= \psi(J_\omega).
@@ -43,7 +43,7 @@ By `FR.equality`, `FR.roots_eq`, `FR.height_eq` and `FR.sup_types`, the supremum
 \begin{aligned}
 \lvert Z_2\rvert &= \delta = \psi_{\mathrm{FR}}(J_\omega) \cr
 &= \sup_{h \lt \omega} \psi_{\mathrm{FR}}(J_h) \cr
-&= \sup_{h \lt \omega} \operatorname{otp}(\mathrm{OT}_h).
+&= \sup_{h \lt \omega} \mathrm{otp}(\mathrm{OT}_h).
 \end{aligned}
 ```
 

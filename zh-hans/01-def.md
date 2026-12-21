@@ -36,10 +36,10 @@ $`E \lt_h D`$ 表示能从 $`D`$ 的假设出发，用有限证明导出某个 $
 
 规则和编码以 [CertificateSyntax.lean](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateSyntax.lean) 在标准自然数上的解释为准。图式用 $`(w,e)`$ 表示。$`e`$ 是用哥德尔 $`\beta`$ 函数读取边标记的编码，必须满足 `Forward`。即使不同的 $`e`$ 表示相同的边，也将它们区分开来。边的位置是 $`p(k,p(i,j))`$，其中 $`p(i,j)=(i+j)^2+i`$。该位置的值为 1 表示有标记。
 
-下降关系采用同一文件的 $`\operatorname{Accepted}(h,w,e,w',e')`$。**树的每条边都附有证明。** 将自然数 $`c`$ 解码为 $`(n,\mathrm{pf},\mathrm{labels},b)`$ 和一张有限表，表中记录每行的规则编号与参数。检查 `Trace` 和 `Conclusion`，复制请求还须满足 `Smaller`。将这一检查记为 $`\operatorname{Check}_h(D,E,c)`$。
+下降关系采用同一文件的 $`\mathrm{Accepted}(h,w,e,w',e')`$。**树的每条边都附有证明。** 将自然数 $`c`$ 解码为 $`(n,\mathrm{pf},\mathrm{labels},b)`$ 和一张有限表，表中记录每行的规则编号与参数。检查 `Trace` 和 `Conclusion`，复制请求还须满足 `Smaller`。将这一检查记为 $`\mathrm{Check}_h(D,E,c)`$。
 
-- 表和元组的外层编码使用向右嵌套的 Mathlib `Nat.pair`。空序列的编码为 0，首项为 $`x`$、余下序列为 $`\mathrm{xs}`$ 时编码为 $`1 + \operatorname{Nat.pair}(x,\operatorname{code}(\mathrm{xs}))`$。整个证书按 $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$ 的顺序编码。$`\mathrm{rows}`$ 是逐行对数列编码得到的序列。规则按 `Rule` 中的声明顺序从 0 开始编号，数值参数也按声明顺序排列。请求展开为 `Request` 的七个分量。长度不符的表不予接受。
-- 检查是原始递归的。$`\beta`$ 是全函数，因此每行的值唯一。`Seen` 搜索此前各行。对列的全称条件只需遍历指定宽度。规则参数从表中读取。在标准自然数上有 $`E \lt_h D \iff \exists c\,\operatorname{Check}_h(D,E,c)`$。因为行数有限，正向只需为每一行附上一个见证。
+- 表和元组的外层编码使用向右嵌套的 Mathlib `Nat.pair`。空序列的编码为 0，首项为 $`x`$、余下序列为 $`\mathrm{xs}`$ 时编码为 $`1 + \mathrm{Nat.pair}(x,\mathrm{code}(\mathrm{xs}))`$。整个证书按 $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$ 的顺序编码。$`\mathrm{rows}`$ 是逐行对数列编码得到的序列。规则按 `Rule` 中的声明顺序从 0 开始编号，数值参数也按声明顺序排列。请求展开为 `Request` 的七个分量。长度不符的表不予接受。
+- 检查是原始递归的。$`\beta`$ 是全函数，因此每行的值唯一。`Seen` 搜索此前各行。对列的全称条件只需遍历指定宽度。规则参数从表中读取。在标准自然数上有 $`E \lt_h D \iff \exists c\,\mathrm{Check}_h(D,E,c)`$。因为行数有限，正向只需为每一行附上一个见证。
 - 在标准自然数上，[Checker.lean](../Checker.lean) 中的 `verify_iff` 证明了数值检查 `verify` 与 `Check` 等价。对于非标准模型，[第 5 节](02-upper.md)给比较公式加上条件，要求读入词的每个字母时，所需的 `Accepted` 都成立。
 
 ### 下降关系为何良基
@@ -64,7 +64,7 @@ j^2+i & (i \lt j), \cr
 i^2+i+j & (j \le i),
 \end{cases}
 \qquad
-\operatorname{code}((w,e))=\pi(w,e).
+\mathrm{code}((w,e))=\pi(w,e).
 ```
 
 在良序 $`X`$ 中加入比所有元素都小的空位 $`\bot`$，记所得的序为 $`X_\bot`$。一个字母是一个有序对 $`(d,x)\in\mathbb N\times X_\bot`$。$`d`$ 编码图式和证书，$`x`$ 是可以任意填写的标注。
@@ -73,10 +73,10 @@ $`T_h(X)`$ 包含空词 $`\varepsilon`$ 和所有满足以下条件的长度为 
 
 ```math
 \begin{aligned}
-d_0 &= \operatorname{code}(D_0), \cr
-d_i &= \pi(\operatorname{code}(D_i),c_i)
+d_0 &= \mathrm{code}(D_0), \cr
+d_i &= \pi(\mathrm{code}(D_i),c_i)
     && (1 \le i \lt \ell), \cr
-&\operatorname{Check}_h(D_{i-1},D_i,c_i)
+&\mathrm{Check}_h(D_{i-1},D_i,c_i)
     && (1 \le i \lt \ell).
 \end{aligned}
 ```
@@ -122,11 +122,11 @@ F(X) &= \left(\sum_{h\lt\omega} T_h(X)\right)+\{J_\omega\},
 K\bigl(h,\langle(d_i,x_i)\rangle_{i\lt\ell}\bigr)
   &= \{x_i\mid i\lt\ell,\ x_i\ne\bot\}, \cr
 K(J_h)&=K(J_\omega)=\varnothing, \cr
-\operatorname{need}(t)&=\sup\{\xi+1\mid \xi\in K(t)\}.
+\mathrm{need}(t)&=\sup\{\xi+1\mid \xi\in K(t)\}.
 \end{aligned}
 ```
 
-空集的上确界取 0。例如，标注为 $`\bot,3,\omega`$ 时，下界为 $`\omega+1`$。$`K(t)\lt b`$ 表示所有非空标注均小于 $`b`$，等价于 $`\operatorname{need}(t)\le b`$。
+空集的上确界取 0。例如，标注为 $`\bot,3,\omega`$ 时，下界为 $`\omega+1`$。$`K(t)\lt b`$ 表示所有非空标注均小于 $`b`$，等价于 $`\mathrm{need}(t)\le b`$。
 
 ### 沿有限反映树递归
 
@@ -149,14 +149,14 @@ S_{J_\omega}(b)
 \psi_{\mathrm{FR}}(t)
 = \min\left\{ b\lt\Omega \;\middle|\;
 \begin{aligned}
-&\operatorname{need}(t)\le b \cr
+&\mathrm{need}(t)\le b \cr
 &{}\land \forall s\in S_t(b)\;\bigl(\psi_{\mathrm{FR}}(s)\lt b\bigr)
 \end{aligned}
 \right\}
 }
 ```
 
-候选值必须超过 $`t`$ 的所有非空标注，也必须超过仅用小于 $`b`$ 的标注就能写出的所有先行词的坍缩值。取满足这两个条件的最小 $`b`$。右端只引用 $`s\lt_F t`$ 处的值。[FiniteReflection.lean](../FiniteReflection.lean) 中的 `FR.psiFR` 是将 $`F(\Omega)`$ 和 $`\operatorname{need}`$ 代入 [Collapse.lean](../Collapse.lean) 的 `Collapse.Data.psi` 所得的函数。
+候选值必须超过 $`t`$ 的所有非空标注，也必须超过仅用小于 $`b`$ 的标注就能写出的所有先行词的坍缩值。取满足这两个条件的最小 $`b`$。右端只引用 $`s\lt_F t`$ 处的值。[FiniteReflection.lean](../FiniteReflection.lean) 中的 `FR.psiFR` 是将 $`F(\Omega)`$ 和 $`\mathrm{need}`$ 代入 [Collapse.lean](../Collapse.lean) 的 `Collapse.Data.psi` 所得的函数。
 
 特别地，$`J_\omega`$ 的支集为空，考察范围涵盖所有有限层数的词。主定理中用到的值为
 
@@ -172,8 +172,8 @@ S_{J_\omega}(b)
 
 ```math
 \begin{aligned}
-\alpha_t &= \operatorname{otp}\bigl(\{s\in F(\Omega)\mid s\lt_F t\},\lt_F\bigr), \cr
-\widehat\psi_{\mathrm{FR}} &\colon \operatorname{otp}(F(\Omega))\to\Omega,
+\alpha_t &= \mathrm{otp}\bigl(\{s\in F(\Omega)\mid s\lt_F t\},\lt_F\bigr), \cr
+\widehat\psi_{\mathrm{FR}} &\colon \mathrm{otp}(F(\Omega))\to\Omega,
 &\widehat\psi_{\mathrm{FR}}(\alpha_t)&=\psi_{\mathrm{FR}}(t).
 \end{aligned}
 ```
@@ -186,7 +186,7 @@ S_{J_\omega}(b)
 
 ```math
 \begin{aligned}
-b_0 &= \operatorname{need}(t), \cr
+b_0 &= \mathrm{need}(t), \cr
 b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
 \psi(t) &= \sup_{n\lt\omega} b_n.
 \end{aligned}
@@ -194,7 +194,7 @@ b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
 
 若 $`b`$ 可数，则 $`S_t(b)`$ 可数，因为其中的有限词只用到自然数、小于 $`b`$ 的序数和空位。因此每一步的值及其上确界 $`B=\sup_{n\lt\omega}b_n`$ 均可数。
 
-设 $`s\in S_t(B)`$。支集是有限的，所以 $`\operatorname{need}(s)`$ 为 0 或后继序数。因此若 $`\operatorname{need}(s)\le B`$，就有某个 $`n`$ 使 $`\operatorname{need}(s)\le b_n`$。此时 $`\psi(s)\lt b_{n+1}\le B`$，故 $`B`$ 满足定义中的条件。反过来，对任何满足条件的 $`b`$，由归纳法得到 $`b_n\le b`$。因此 $`B`$ 是最小值。
+设 $`s\in S_t(B)`$。支集是有限的，所以 $`\mathrm{need}(s)`$ 为 0 或后继序数。因此若 $`\mathrm{need}(s)\le B`$，就有某个 $`n`$ 使 $`\mathrm{need}(s)\le b_n`$。此时 $`\psi(s)\lt b_{n+1}\le B`$，故 $`B`$ 满足定义中的条件。反过来，对任何满足条件的 $`b`$，由归纳法得到 $`b_n\le b`$。因此 $`B`$ 是最小值。
 
 ### 各根的极限
 
@@ -204,7 +204,7 @@ b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
 
 ### 小值示例
 
-当 $`h`$ 为 0 时，最初两个数据 0 和 1 分别是 $`\operatorname{Nat.pair}(0,0)`$ 和 $`\operatorname{Nat.pair}(0,1)`$，都表示宽度为 0 的图式。由于没有可用来开始证明的假设，无法导出 $`B' \lt B`$，所以这两个词都不能延长。省略层数，将数据为 $`d`$、标注为 $`x`$ 的单字母词记为 $`[d,x]`$。
+当 $`h`$ 为 0 时，最初两个数据 0 和 1 分别是 $`\mathrm{Nat.pair}(0,0)`$ 和 $`\mathrm{Nat.pair}(0,1)`$，都表示宽度为 0 的图式。由于没有可用来开始证明的假设，无法导出 $`B' \lt B`$，所以这两个词都不能延长。省略层数，将数据为 $`d`$、标注为 $`x`$ 的单字母词记为 $`[d,x]`$。
 
 ```math
 \begin{aligned}
@@ -230,13 +230,13 @@ b_{n+1} &= \sup\bigl(\{1\}\cup\{x+2\mid x\lt b_n\}\bigr).
 
 一个项写作 $`P(u)`$。$`u`$ 由层数 $`h`$ 和一个合法词组成。每个字母可留空或填入已经构造的项。允许空词。最终点 $`J_\omega`$ 不出现在项中。以下固定 $`h`$。在片段 $`\mathrm{OT}_h`$ 中，层数限制在 0 至 $`h`$ 之间，**嵌套的项也受此限制**。
 
-将标注中的项替换为各自的值，再对所得参数应用 $`\psi`$，就得到项的值。比较时无需计算序数。$`\operatorname{sub}(u)`$ 表示直接写在 $`u`$ 各字母上的项的集合。
+将标注中的项替换为各自的值，再对所得参数应用 $`\psi`$，就得到项的值。比较时无需计算序数。$`\mathrm{sub}(u)`$ 表示直接写在 $`u`$ 各字母上的项的集合。
 
 ```math
 \begin{aligned}
 P(u) \lt P(v) \iff {}&
-\bigl(u \lt_F v \land \forall a \in \operatorname{sub}(u)\, (a \lt P(v))\bigr) \cr
-&{}\lor \bigl(\exists b \in \operatorname{sub}(v)\, (P(u)=b \lor P(u) \lt b)\bigr).
+\bigl(u \lt_F v \land \forall a \in \mathrm{sub}(u)\, (a \lt P(v))\bigr) \cr
+&{}\lor \bigl(\exists b \in \mathrm{sub}(v)\, (P(u)=b \lor P(u) \lt b)\bigr).
 \end{aligned}
 ```
 
@@ -255,7 +255,7 @@ s \le J_h,\qquad K(s) \lt a,\qquad a \le \psi(s)
 **片段的上端**　若将 $`P(J_h)`$ 本身写在一个字母上，所得的值就超过 $`\psi(J_h)`$。因此对整个 $`\mathrm{OT}_h`$ 使用如下估计。
 
 ```math
-\psi(J_h) \lt \operatorname{otp}(\mathrm{OT}_h) \le \psi(J_{h+1}).
+\psi(J_h) \lt \mathrm{otp}(\mathrm{OT}_h) \le \psi(J_{h+1}).
 ```
 
 左侧不等式来自无空隙性以及表示根本身的项。右侧不等式由所有参数均小于 $`J_{h+1}`$ 并对项作结构归纳得到。若要恰好得到严格小于 $`\psi(J_h)`$ 的初段，只需在任何位置都不允许 $`J_h`$ 出现，并把所有参数限制在 $`J_h`$ 以下。

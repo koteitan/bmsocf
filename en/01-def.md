@@ -36,10 +36,10 @@ We write $`E \lt_h D`$ if the assumptions of $`D`$ yield a finite proof of a bou
 
 We interpret the rules and codes in [CertificateSyntax.lean](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateSyntax.lean) over the standard natural numbers. A diagram has code $`(w,e)`$, where $`e`$ codes a table of marks read by Gödel’s $`\beta`$ function. We require `Forward`. Distinct values of $`e`$ remain distinct even if they mark the same edges. The mark is present when the entry at $`p(k,p(i,j))`$ is 1, where $`p(i,j)=(i+j)^2+i`$.
 
-Descent is the predicate $`\operatorname{Accepted}(h,w,e,w',e')`$ from the same file. **Every tree edge carries a proof.** Decode the natural number $`c`$ into $`(n,\mathrm{pf},\mathrm{labels},b)`$ and a finite table giving the rule number and arguments of each line. Check `Trace` and `Conclusion`. Copy requests must also satisfy `Smaller`. Write $`\operatorname{Check}_h(D,E,c)`$ for this check.
+Descent is the predicate $`\mathrm{Accepted}(h,w,e,w',e')`$ from the same file. **Every tree edge carries a proof.** Decode the natural number $`c`$ into $`(n,\mathrm{pf},\mathrm{labels},b)`$ and a finite table giving the rule number and arguments of each line. Check `Trace` and `Conclusion`. Copy requests must also satisfy `Smaller`. Write $`\mathrm{Check}_h(D,E,c)`$ for this check.
 
-- Use right-nested applications of Mathlib’s `Nat.pair` for the outer codes of tables and tuples. The empty sequence has code 0. A sequence with head $`x`$ and tail $`\mathrm{xs}`$ has code $`1 + \operatorname{Nat.pair}(x,\operatorname{code}(\mathrm{xs}))`$. Encode the entire certificate in the order $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$. Here $`\mathrm{rows}`$ lists the codes of the numerical sequences for the individual lines. Number the constructors of `Rule` from 0 in declaration order, then list their numerical arguments in declaration order. Expand each `Request` into its seven fields. Reject tables of the wrong length.
-- The check is primitive recursive. Since $`\beta`$ is total, each line has a unique value. `Seen` searches earlier lines. Universal conditions on columns require only a scan up to the given width. The rule arguments come from the table. Over the standard natural numbers, $`E \lt_h D \iff \exists c\,\operatorname{Check}_h(D,E,c)`$. For the forward direction, attach a witness to each of the finitely many lines.
+- Use right-nested applications of Mathlib’s `Nat.pair` for the outer codes of tables and tuples. The empty sequence has code 0. A sequence with head $`x`$ and tail $`\mathrm{xs}`$ has code $`1 + \mathrm{Nat.pair}(x,\mathrm{code}(\mathrm{xs}))`$. Encode the entire certificate in the order $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$. Here $`\mathrm{rows}`$ lists the codes of the numerical sequences for the individual lines. Number the constructors of `Rule` from 0 in declaration order, then list their numerical arguments in declaration order. Expand each `Request` into its seven fields. Reject tables of the wrong length.
+- The check is primitive recursive. Since $`\beta`$ is total, each line has a unique value. `Seen` searches earlier lines. Universal conditions on columns require only a scan up to the given width. The rule arguments come from the table. Over the standard natural numbers, $`E \lt_h D \iff \exists c\,\mathrm{Check}_h(D,E,c)`$. For the forward direction, attach a witness to each of the finitely many lines.
 - In the standard model, `verify_iff` in [Checker.lean](../Checker.lean) proves that the numerical test `verify` is equivalent to `Check`. For nonstandard models, the guard in [§5](02-upper.md) requires `Accepted` for every descent read from a word.
 
 ### Why descent is well-founded
@@ -64,7 +64,7 @@ j^2+i & (i \lt j), \cr
 i^2+i+j & (j \le i),
 \end{cases}
 \qquad
-\operatorname{code}((w,e))=\pi(w,e).
+\mathrm{code}((w,e))=\pi(w,e).
 ```
 
 Given a well-order $`X`$, adjoin a blank $`\bot`$ below every element to form $`X_\bot`$. A letter is a pair $`(d,x)\in\mathbb N\times X_\bot`$. Its first component $`d`$ encodes diagram and certificate data. The annotation $`x`$ is arbitrary.
@@ -73,10 +73,10 @@ The tree $`T_h(X)`$ contains the empty word $`\varepsilon`$ and all words of len
 
 ```math
 \begin{aligned}
-d_0 &= \operatorname{code}(D_0), \cr
-d_i &= \pi(\operatorname{code}(D_i),c_i)
+d_0 &= \mathrm{code}(D_0), \cr
+d_i &= \pi(\mathrm{code}(D_i),c_i)
     && (1 \le i \lt \ell), \cr
-&\operatorname{Check}_h(D_{i-1},D_i,c_i)
+&\mathrm{Check}_h(D_{i-1},D_i,c_i)
     && (1 \le i \lt \ell).
 \end{aligned}
 ```
@@ -122,11 +122,11 @@ The **support** of an argument $`t`$, written $`K(t)`$, is the set of its nonbla
 K\bigl(h,\langle(d_i,x_i)\rangle_{i\lt\ell}\bigr)
   &= \{x_i\mid i\lt\ell,\ x_i\ne\bot\}, \cr
 K(J_h)&=K(J_\omega)=\varnothing, \cr
-\operatorname{need}(t)&=\sup\{\xi+1\mid \xi\in K(t)\}.
+\mathrm{need}(t)&=\sup\{\xi+1\mid \xi\in K(t)\}.
 \end{aligned}
 ```
 
-The supremum of the empty set is 0. For example, the annotations $`\bot,3,\omega`$ impose the lower bound $`\omega+1`$. We write $`K(t)\lt b`$ when all annotations are below $`b`$, equivalently $`\operatorname{need}(t)\le b`$.
+The supremum of the empty set is 0. For example, the annotations $`\bot,3,\omega`$ impose the lower bound $`\omega+1`$. We write $`K(t)\lt b`$ when all annotations are below $`b`$, equivalently $`\mathrm{need}(t)\le b`$.
 
 ### Recursion along the finite reflection tree
 
@@ -149,14 +149,14 @@ S_{J_\omega}(b)
 \psi_{\mathrm{FR}}(t)
 = \min\left\{ b\lt\Omega \;\middle|\;
 \begin{aligned}
-&\operatorname{need}(t)\le b \cr
+&\mathrm{need}(t)\le b \cr
 &{}\land \forall s\in S_t(b)\;\bigl(\psi_{\mathrm{FR}}(s)\lt b\bigr)
 \end{aligned}
 \right\}
 }
 ```
 
-The candidate must exceed every annotation of $`t`$. It must also exceed the collapsed value of each preceding word whose annotations are all below $`b`$. Choose the least such $`b`$. The right-hand side refers only to values at $`s\lt_F t`$. In [FiniteReflection.lean](../FiniteReflection.lean), `FR.psiFR` instantiates `Collapse.Data.psi` from [Collapse.lean](../Collapse.lean) with $`F(\Omega)`$ and $`\operatorname{need}`$.
+The candidate must exceed every annotation of $`t`$. It must also exceed the collapsed value of each preceding word whose annotations are all below $`b`$. Choose the least such $`b`$. The right-hand side refers only to values at $`s\lt_F t`$. In [FiniteReflection.lean](../FiniteReflection.lean), `FR.psiFR` instantiates `Collapse.Data.psi` from [Collapse.lean](../Collapse.lean) with $`F(\Omega)`$ and $`\mathrm{need}`$.
 
 In particular, $`J_\omega`$ has empty support and ranges over words at every finite layer count. The value in the main theorem is therefore
 
@@ -172,8 +172,8 @@ We can also use ordinals directly as arguments. For each $`t`$, denote the order
 
 ```math
 \begin{aligned}
-\alpha_t &= \operatorname{otp}\bigl(\{s\in F(\Omega)\mid s\lt_F t\},\lt_F\bigr), \cr
-\widehat\psi_{\mathrm{FR}} &\colon \operatorname{otp}(F(\Omega))\to\Omega,
+\alpha_t &= \mathrm{otp}\bigl(\{s\in F(\Omega)\mid s\lt_F t\},\lt_F\bigr), \cr
+\widehat\psi_{\mathrm{FR}} &\colon \mathrm{otp}(F(\Omega))\to\Omega,
 &\widehat\psi_{\mathrm{FR}}(\alpha_t)&=\psi_{\mathrm{FR}}(t).
 \end{aligned}
 ```
@@ -186,7 +186,7 @@ Fix $`t`$ and suppose the collapsed values of all earlier words are known. The f
 
 ```math
 \begin{aligned}
-b_0 &= \operatorname{need}(t), \cr
+b_0 &= \mathrm{need}(t), \cr
 b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
 \psi(t) &= \sup_{n\lt\omega} b_n.
 \end{aligned}
@@ -194,7 +194,7 @@ b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
 
 For countable $`b`$, the set $`S_t(b)`$ is countable. It consists of finite words using only natural numbers, ordinals below $`b`$ and blanks. Thus each stage and their supremum $`B=\sup_{n\lt\omega}b_n`$ are countable.
 
-Suppose $`s\in S_t(B)`$. Since the support is finite, $`\operatorname{need}(s)`$ is zero or a successor ordinal. Thus $`\operatorname{need}(s)\le B`$ implies that for some $`n`$ we have $`\operatorname{need}(s)\le b_n`$. It follows that $`\psi(s)\lt b_{n+1}\le B`$, so $`B`$ satisfies the defining conditions. Conversely, for any candidate $`b`$, induction gives $`b_n\le b`$. Hence $`B`$ is the least candidate.
+Suppose $`s\in S_t(B)`$. Since the support is finite, $`\mathrm{need}(s)`$ is zero or a successor ordinal. Thus $`\mathrm{need}(s)\le B`$ implies that for some $`n`$ we have $`\mathrm{need}(s)\le b_n`$. It follows that $`\psi(s)\lt b_{n+1}\le B`$, so $`B`$ satisfies the defining conditions. Conversely, for any candidate $`b`$, induction gives $`b_n\le b`$. Hence $`B`$ is the least candidate.
 
 ### Limit of the roots
 
@@ -204,7 +204,7 @@ The roots have empty support, so $`\psi(J_h)\lt\psi(J_{h+1})\lt\psi(J_\omega)`$.
 
 ### Small values
 
-When $`h`$ is zero, the first data values 0 and 1 are respectively $`\operatorname{Nat.pair}(0,0)`$ and $`\operatorname{Nat.pair}(0,1)`$. Both encode diagrams of width zero. There are no initial hypotheses from which to derive $`B' \lt B`$, so neither word can be extended. Denote a one-letter word with datum $`d`$ and annotation $`x`$ by $`[d,x]`$, omitting the layer count.
+When $`h`$ is zero, the first data values 0 and 1 are respectively $`\mathrm{Nat.pair}(0,0)`$ and $`\mathrm{Nat.pair}(0,1)`$. Both encode diagrams of width zero. There are no initial hypotheses from which to derive $`B' \lt B`$, so neither word can be extended. Denote a one-letter word with datum $`d`$ and annotation $`x`$ by $`[d,x]`$, omitting the layer count.
 
 ```math
 \begin{aligned}
@@ -230,13 +230,13 @@ Thus $`b_n=n`$ and $`\psi([1,\bot])=\sup_{n\lt\omega}n=\omega`$.
 
 A term has the form $`P(u)`$. Its argument $`u`$ pairs a layer count $`h`$ with a legal word whose letters carry blanks or previously constructed terms. The empty word is allowed. The final point $`J_\omega`$ is excluded. Fix $`h`$. In the fragment $`\mathrm{OT}_h`$ all layer counts range from 0 to $`h`$, **including those in nested terms**.
 
-To evaluate a term, replace each annotated subterm by its value and apply $`\psi`$ to the resulting argument. Comparison does not require evaluating ordinals. Write $`\operatorname{sub}(u)`$ for the set of terms written directly on letters of $`u`$.
+To evaluate a term, replace each annotated subterm by its value and apply $`\psi`$ to the resulting argument. Comparison does not require evaluating ordinals. Write $`\mathrm{sub}(u)`$ for the set of terms written directly on letters of $`u`$.
 
 ```math
 \begin{aligned}
 P(u) \lt P(v) \iff {}&
-\bigl(u \lt_F v \land \forall a \in \operatorname{sub}(u)\, (a \lt P(v))\bigr) \cr
-&{}\lor \bigl(\exists b \in \operatorname{sub}(v)\, (P(u)=b \lor P(u) \lt b)\bigr).
+\bigl(u \lt_F v \land \forall a \in \mathrm{sub}(u)\, (a \lt P(v))\bigr) \cr
+&{}\lor \bigl(\exists b \in \mathrm{sub}(v)\, (P(u)=b \lor P(u) \lt b)\bigr).
 \end{aligned}
 ```
 
@@ -255,7 +255,7 @@ Choose the first $`s`$ satisfying them. The root itself is a candidate. By minim
 **Top of a fragment.** Writing $`P(J_h)`$ itself on a letter yields a value exceeding $`\psi(J_h)`$. For the whole of $`\mathrm{OT}_h`$ we therefore use the bounds
 
 ```math
-\psi(J_h) \lt \operatorname{otp}(\mathrm{OT}_h) \le \psi(J_{h+1}).
+\psi(J_h) \lt \mathrm{otp}(\mathrm{OT}_h) \le \psi(J_{h+1}).
 ```
 
 The left inequality follows from the absence of gaps and the term for the root itself. The right one follows by structural induction since every argument is below $`J_{h+1}`$. To obtain exactly the initial segment below $`\psi(J_h)`$, exclude $`J_h`$ at every position and require every argument to be strictly below $`J_h`$.

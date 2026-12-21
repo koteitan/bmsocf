@@ -36,10 +36,10 @@ $`E \lt_h D`$라는 것은 $`D`$의 가정으로부터 어떤 $`B' \lt B`$와 �
 
 정확한 규칙과 부호는 [CertificateSyntax.lean](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateSyntax.lean)을 표준 자연수에서 해석한 것이다. 도식을 $`(w,e)`$로 나타낸다. $`e`$는 변의 표시를 읽는 괴델의 $`\beta`$ 함수에 쓰는 부호이며 `Forward`를 만족해야 한다. 서로 다른 $`e`$가 같은 변을 나타내더라도 구별한다. 변의 위치는 $`p(k,p(i,j))`$이며 $`p(i,j)=(i+j)^2+i`$이다. 그 위치의 값이 1이면 표시가 있다.
 
-하강은 같은 파일의 $`\operatorname{Accepted}(h,w,e,w',e')`$로 정의한다. **나무의 각 변에는 증명을 붙인다.** 자연수 $`c`$를 $`(n,\mathrm{pf},\mathrm{labels},b)`$와 각 줄의 규칙 번호 및 인수가 담긴 유한한 표로 복호화하고 `Trace`와 `Conclusion`을 검사한다. 복사 요청은 `Smaller`도 만족해야 한다. 이 검사를 $`\operatorname{Check}_h(D,E,c)`$로 쓴다.
+하강은 같은 파일의 $`\mathrm{Accepted}(h,w,e,w',e')`$로 정의한다. **나무의 각 변에는 증명을 붙인다.** 자연수 $`c`$를 $`(n,\mathrm{pf},\mathrm{labels},b)`$와 각 줄의 규칙 번호 및 인수가 담긴 유한한 표로 복호화하고 `Trace`와 `Conclusion`을 검사한다. 복사 요청은 `Smaller`도 만족해야 한다. 이 검사를 $`\mathrm{Check}_h(D,E,c)`$로 쓴다.
 
-- 표와 튜플의 바깥 부호에는 Mathlib의 `Nat.pair`를 오른쪽으로 중첩해 쓴다. 빈 열의 부호는 0이고, 첫 원소가 $`x`$이고 나머지가 $`\mathrm{xs}`$이면 부호는 $`1 + \operatorname{Nat.pair}(x,\operatorname{code}(\mathrm{xs}))`$이다. 증명서 전체는 $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$ 순서로 부호화한다. $`\mathrm{rows}`$는 각 줄의 수열을 부호화한 값들의 열이다. 규칙은 `Rule`의 선언 순서에 따라 0부터 번호를 매기고 수 인수도 선언 순서로 나열한다. 요청은 `Request`의 일곱 성분으로 풀어 쓴다. 길이가 맞지 않는 표는 거부한다.
-- 검사는 원시 재귀적이다. $`\beta`$는 모든 입력에 정의되므로 각 줄의 값은 유일하다. `Seen`은 앞선 줄을 탐색한다. 열에 대한 전칭 조건은 주어진 너비만큼 조사하면 된다. 규칙의 인수는 표에서 읽는다. 표준 자연수에서는 $`E \lt_h D \iff \exists c\,\operatorname{Check}_h(D,E,c)`$이다. 정방향은 유한한 각 줄에 증인을 붙이면 된다.
+- 표와 튜플의 바깥 부호에는 Mathlib의 `Nat.pair`를 오른쪽으로 중첩해 쓴다. 빈 열의 부호는 0이고, 첫 원소가 $`x`$이고 나머지가 $`\mathrm{xs}`$이면 부호는 $`1 + \mathrm{Nat.pair}(x,\mathrm{code}(\mathrm{xs}))`$이다. 증명서 전체는 $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$ 순서로 부호화한다. $`\mathrm{rows}`$는 각 줄의 수열을 부호화한 값들의 열이다. 규칙은 `Rule`의 선언 순서에 따라 0부터 번호를 매기고 수 인수도 선언 순서로 나열한다. 요청은 `Request`의 일곱 성분으로 풀어 쓴다. 길이가 맞지 않는 표는 거부한다.
+- 검사는 원시 재귀적이다. $`\beta`$는 모든 입력에 정의되므로 각 줄의 값은 유일하다. `Seen`은 앞선 줄을 탐색한다. 열에 대한 전칭 조건은 주어진 너비만큼 조사하면 된다. 규칙의 인수는 표에서 읽는다. 표준 자연수에서는 $`E \lt_h D \iff \exists c\,\mathrm{Check}_h(D,E,c)`$이다. 정방향은 유한한 각 줄에 증인을 붙이면 된다.
 - 표준 자연수에서는 [Checker.lean](../Checker.lean)의 `verify_iff`가 수치 검사 `verify`와 `Check`의 동치성을 보인다. 비표준 모형에서는 [5절](02-upper.md)의 비교식에 조건을 붙여 단어의 각 글자를 읽을 때 필요한 `Accepted`가 성립하는 경우에만 비교를 쓴다.
 
 ### 하강의 정초성
@@ -64,7 +64,7 @@ j^2+i & (i \lt j), \cr
 i^2+i+j & (j \le i),
 \end{cases}
 \qquad
-\operatorname{code}((w,e))=\pi(w,e).
+\mathrm{code}((w,e))=\pi(w,e).
 ```
 
 정렬 순서 $`X`$에 모든 원소보다 작은 빈칸 $`\bot`$를 추가한 것을 $`X_\bot`$라 한다. 글자 하나는 $`(d,x)\in\mathbb N\times X_\bot`$이다. $`d`$는 도식과 증명서의 부호이고 $`x`$는 자유롭게 적을 수 있는 값이다.
@@ -73,10 +73,10 @@ $`T_h(X)`$는 빈 단어 $`\varepsilon`$와 다음 조건을 만족하는 길이
 
 ```math
 \begin{aligned}
-d_0 &= \operatorname{code}(D_0), \cr
-d_i &= \pi(\operatorname{code}(D_i),c_i)
+d_0 &= \mathrm{code}(D_0), \cr
+d_i &= \pi(\mathrm{code}(D_i),c_i)
     && (1 \le i \lt \ell), \cr
-&\operatorname{Check}_h(D_{i-1},D_i,c_i)
+&\mathrm{Check}_h(D_{i-1},D_i,c_i)
     && (1 \le i \lt \ell).
 \end{aligned}
 ```
@@ -122,11 +122,11 @@ $`\Omega=\omega_1`$을 최초의 비가산 순서수라 하자. 붕괴 함수 $`
 K\bigl(h,\langle(d_i,x_i)\rangle_{i\lt\ell}\bigr)
   &= \{x_i\mid i\lt\ell,\ x_i\ne\bot\}, \cr
 K(J_h)&=K(J_\omega)=\varnothing, \cr
-\operatorname{need}(t)&=\sup\{\xi+1\mid \xi\in K(t)\}.
+\mathrm{need}(t)&=\sup\{\xi+1\mid \xi\in K(t)\}.
 \end{aligned}
 ```
 
-공집합의 상한은 0으로 정한다. 예를 들어 적어 둔 값이 $`\bot,3,\omega`$이면 하한은 $`\omega+1`$이다. $`K(t)\lt b`$는 모든 값이 $`b`$보다 작다는 뜻이며 $`\operatorname{need}(t)\le b`$와 동치다.
+공집합의 상한은 0으로 정한다. 예를 들어 적어 둔 값이 $`\bot,3,\omega`$이면 하한은 $`\omega+1`$이다. $`K(t)\lt b`$는 모든 값이 $`b`$보다 작다는 뜻이며 $`\mathrm{need}(t)\le b`$와 동치다.
 
 ### 유한 반영 나무를 따른 재귀
 
@@ -149,14 +149,14 @@ S_{J_\omega}(b)
 \psi_{\mathrm{FR}}(t)
 = \min\left\{ b\lt\Omega \;\middle|\;
 \begin{aligned}
-&\operatorname{need}(t)\le b \cr
+&\mathrm{need}(t)\le b \cr
 &{}\land \forall s\in S_t(b)\;\bigl(\psi_{\mathrm{FR}}(s)\lt b\bigr)
 \end{aligned}
 \right\}
 }
 ```
 
-$`t`$에 적힌 모든 값과, $`b`$ 미만의 값만으로 쓸 수 있는 모든 선행 단어의 붕괴값을 동시에 초과하는 가장 작은 $`b`$를 택한다. 우변은 $`s\lt_F t`$인 경우의 값만 참조한다. [FiniteReflection.lean](../FiniteReflection.lean)의 `FR.psiFR`은 [Collapse.lean](../Collapse.lean)의 `Collapse.Data.psi`에 위의 $`F(\Omega)`$와 $`\operatorname{need}`$를 적용한 것이다.
+$`t`$에 적힌 모든 값과, $`b`$ 미만의 값만으로 쓸 수 있는 모든 선행 단어의 붕괴값을 동시에 초과하는 가장 작은 $`b`$를 택한다. 우변은 $`s\lt_F t`$인 경우의 값만 참조한다. [FiniteReflection.lean](../FiniteReflection.lean)의 `FR.psiFR`은 [Collapse.lean](../Collapse.lean)의 `Collapse.Data.psi`에 위의 $`F(\Omega)`$와 $`\mathrm{need}`$를 적용한 것이다.
 
 특히 $`J_\omega`$의 지지집합은 비어 있으며 모든 유한 층수의 단어가 대상이다. 주정리에 쓰이는 값은 다음과 같다.
 
@@ -172,8 +172,8 @@ $`t`$에 적힌 모든 값과, $`b`$ 미만의 값만으로 쓸 수 있는 모�
 
 ```math
 \begin{aligned}
-\alpha_t &= \operatorname{otp}\bigl(\{s\in F(\Omega)\mid s\lt_F t\},\lt_F\bigr), \cr
-\widehat\psi_{\mathrm{FR}} &\colon \operatorname{otp}(F(\Omega))\to\Omega,
+\alpha_t &= \mathrm{otp}\bigl(\{s\in F(\Omega)\mid s\lt_F t\},\lt_F\bigr), \cr
+\widehat\psi_{\mathrm{FR}} &\colon \mathrm{otp}(F(\Omega))\to\Omega,
 &\widehat\psi_{\mathrm{FR}}(\alpha_t)&=\psi_{\mathrm{FR}}(t).
 \end{aligned}
 ```
@@ -186,7 +186,7 @@ $`t`$를 고정하고 앞선 단어들의 붕괴값이 정해졌다고 하자. �
 
 ```math
 \begin{aligned}
-b_0 &= \operatorname{need}(t), \cr
+b_0 &= \mathrm{need}(t), \cr
 b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
 \psi(t) &= \sup_{n\lt\omega} b_n.
 \end{aligned}
@@ -194,7 +194,7 @@ b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
 
 가산인 $`b`$에 대해 $`S_t(b)`$는 가산이다. 자연수와 $`b`$ 미만의 순서수와 빈칸으로 이루어진 유한 단어만 쓰기 때문이다. 따라서 각 단계와 그 상한 $`B=\sup_{n\lt\omega}b_n`$는 가산이다.
 
-$`s\in S_t(B)`$라 하자. 지지집합이 유한하므로 $`\operatorname{need}(s)`$는 0이거나 후속 순서수다. 따라서 $`\operatorname{need}(s)\le B`$이면 어떤 $`n`$에 대해 $`\operatorname{need}(s)\le b_n`$이다. 이때 $`\psi(s)\lt b_{n+1}\le B`$이므로 $`B`$는 정의의 조건을 만족한다. 반대로 조건을 만족하는 임의의 $`b`$에 대해 귀납법으로 $`b_n\le b`$을 얻는다. 따라서 $`B`$가 최솟값이다.
+$`s\in S_t(B)`$라 하자. 지지집합이 유한하므로 $`\mathrm{need}(s)`$는 0이거나 후속 순서수다. 따라서 $`\mathrm{need}(s)\le B`$이면 어떤 $`n`$에 대해 $`\mathrm{need}(s)\le b_n`$이다. 이때 $`\psi(s)\lt b_{n+1}\le B`$이므로 $`B`$는 정의의 조건을 만족한다. 반대로 조건을 만족하는 임의의 $`b`$에 대해 귀납법으로 $`b_n\le b`$을 얻는다. 따라서 $`B`$가 최솟값이다.
 
 ### 뿌리의 극한
 
@@ -204,7 +204,7 @@ $`s\in S_t(B)`$라 하자. 지지집합이 유한하므로 $`\operatorname{need}
 
 ### 작은 값의 예
 
-$`h`$가 0일 때 처음 두 데이터 0과 1은 각각 $`\operatorname{Nat.pair}(0,0)`$과 $`\operatorname{Nat.pair}(0,1)`$로, 둘 다 너비가 0인 도식이다. 증명을 시작할 가정이 없어 $`B' \lt B`$를 얻을 수 없으므로 어느 단어도 연장할 수 없다. 층수를 생략하고 데이터 $`d`$와 적어 둔 값 $`x`$를 가진 한 글자 단어를 $`[d,x]`$로 쓴다.
+$`h`$가 0일 때 처음 두 데이터 0과 1은 각각 $`\mathrm{Nat.pair}(0,0)`$과 $`\mathrm{Nat.pair}(0,1)`$로, 둘 다 너비가 0인 도식이다. 증명을 시작할 가정이 없어 $`B' \lt B`$를 얻을 수 없으므로 어느 단어도 연장할 수 없다. 층수를 생략하고 데이터 $`d`$와 적어 둔 값 $`x`$를 가진 한 글자 단어를 $`[d,x]`$로 쓴다.
 
 ```math
 \begin{aligned}
@@ -230,13 +230,13 @@ b_{n+1} &= \sup\bigl(\{1\}\cup\{x+2\mid x\lt b_n\}\bigr).
 
 항을 $`P(u)`$로 쓴다. $`u`$는 층수 $`h`$와 적법한 단어의 쌍이다. 각 글자에는 빈칸이나 이미 만든 항을 적을 수 있다. 빈 단어도 허용한다. 마지막 점 $`J_\omega`$는 항에 넣지 않는다. 이하 $`h`$를 고정한 단편 $`\mathrm{OT}_h`$에서는 **중첩된 항 안에서도** 층수를 0부터 $`h`$까지로 제한한다.
 
-항의 값은 적혀 있는 항들을 그 값으로 바꾼 인수에 $`\psi`$를 적용한 것이다. 비교할 때는 순서수를 계산할 필요가 없다. $`\operatorname{sub}(u)`$는 $`u`$의 각 글자에 직접 적힌 항들의 집합이다.
+항의 값은 적혀 있는 항들을 그 값으로 바꾼 인수에 $`\psi`$를 적용한 것이다. 비교할 때는 순서수를 계산할 필요가 없다. $`\mathrm{sub}(u)`$는 $`u`$의 각 글자에 직접 적힌 항들의 집합이다.
 
 ```math
 \begin{aligned}
 P(u) \lt P(v) \iff {}&
-\bigl(u \lt_F v \land \forall a \in \operatorname{sub}(u)\, (a \lt P(v))\bigr) \cr
-&{}\lor \bigl(\exists b \in \operatorname{sub}(v)\, (P(u)=b \lor P(u) \lt b)\bigr).
+\bigl(u \lt_F v \land \forall a \in \mathrm{sub}(u)\, (a \lt P(v))\bigr) \cr
+&{}\lor \bigl(\exists b \in \mathrm{sub}(v)\, (P(u)=b \lor P(u) \lt b)\bigr).
 \end{aligned}
 ```
 
@@ -255,7 +255,7 @@ s \le J_h,\qquad K(s) \lt a,\qquad a \le \psi(s)
 **단편의 위쪽 경계** $`P(J_h)`$ 자체를 글자에 적으면 그 값은 $`\psi(J_h)`$을 넘는다. 따라서 $`\mathrm{OT}_h`$ 전체에 대해서는 다음 부등식을 쓴다.
 
 ```math
-\psi(J_h) \lt \operatorname{otp}(\mathrm{OT}_h) \le \psi(J_{h+1}).
+\psi(J_h) \lt \mathrm{otp}(\mathrm{OT}_h) \le \psi(J_{h+1}).
 ```
 
 왼쪽 부등식은 빈틈이 없다는 사실과 뿌리 자체를 나타내는 항에서 나온다. 오른쪽은 모든 인수가 $`J_{h+1}`$보다 작으므로 항에 대한 구조적 귀납법으로 얻는다. 정확히 $`\psi(J_h)`$ 미만의 시작 구간을 얻으려면 어떤 위치에도 $`J_h`$를 허용하지 않고 모든 인수를 $`J_h`$ 미만으로 제한하면 된다.
