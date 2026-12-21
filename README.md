@@ -10,7 +10,7 @@
 
 $`J_h`$ は $`h`$ 層の有限図式を反映させる木の根である。木を作るときに BMS の行列や展開規則は使わない。木の各点に可算順序数を自由に書き込んで大きな整列順序を作る。その順序を、書き込んだ値を参照しながら可算順序数に崩す。
 
-以下は **紙上の証明案** である。定義は 1–3 節で完結する。4 節で比較を計算可能にし、5–6 節で両方向の評価を与える。Lean で検査した部分は 7 節に記す。等式全体を Lean で検査した段階には達していない。
+**Lean で証明済み**　$`\lvert Z_2\rvert \le \psi_{\mathrm{FR}}(J_\omega)`$ と、上の式の右側の等号。逆向きの不等式は 5 節の紙上の証明案である。7 節に形式化の範囲と残る条件を記す。
 
 ここでの $`\lvert Z_2\rvert`$ は [Z2BM4.Presentation と z2Ordinal](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Comparison.lean) に従う。自然数上の再帰的な線形順序で、比較が算術式で与えられ、最小元原理に二階算術の Hilbert 証明があるものの順序型の上限である。下界には同プロジェクトの [z2_eq_bm4](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Equality.lean) を使う。
 
@@ -48,7 +48,7 @@ $`E \lt_h D`$ とは、$`D`$ の仮定から、ある $`B' \lt B`$ と、その�
 
 降下は同ファイルの $`\operatorname{Accepted}(h,w,e,w',e')`$ とする。**木の辺には証明を付ける。** 具体的には、自然数 $`c`$ を $`(n,\mathrm{pf},\mathrm{labels},b)`$ と各行の規則番号・規則の引数の有限表に復号し、`Trace` と `Conclusion` を検査する。コピーは同ファイルの `Smaller` も満たすことを要求する。これを $`\operatorname{Check}_h(D,E,c)`$ と書く。
 
-- 表や組の外側の符号には Mathlib の `Nat.pair` を右に入れ子にして使う。有限列は空列を 0、先頭 $`x`$ と残り $`\mathrm{xs}`$ を $`1 + \operatorname{Nat.pair}(x,\operatorname{code}(\mathrm{xs}))`$ とする。各行は `Rule` の宣言順に 0 から番号を振り、数の引数を宣言順に並べる。要求は `Request` の 7 成分に展開する。長さの合わない表は棄却する。
+- 表や組の外側の符号には Mathlib の `Nat.pair` を右に入れ子にして使う。有限列は空列を 0、先頭 $`x`$ と残り $`\mathrm{xs}`$ を $`1 + \operatorname{Nat.pair}(x,\operatorname{code}(\mathrm{xs}))`$ とする。証明書全体は $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$ の順に符号化する。$`\mathrm{rows}`$ は各行の数列を符号化した値の列である。各行は `Rule` の宣言順に 0 から番号を振り、数の引数を宣言順に並べる。要求は `Request` の 7 成分に展開する。長さの合わない表は棄却する。
 - 検査は原始再帰的である。$`\beta`$ は全域の関数で、各行の値は一意に読める。`Seen` はそれ以前の行の探索である。列の全称条件は指定された幅の走査で済む。規則の引数は表から読む。標準自然数では $`E \lt_h D \iff \exists c\,\operatorname{Check}_h(D,E,c)`$ となる。右向きには有限個の行それぞれに証人を付ければよい。
 - モデル内の算術式では $`\operatorname{Check}_h`$ に `Accepted` 自体も連言する。標準自然数での判定結果は変わらず、非標準モデルでも直ちに [transfer](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateTraceSound.lean) が使える。証明を探し続ける手続きは比較に含まれない。
 
@@ -63,54 +63,158 @@ $`E \lt_h D`$ とは、$`D`$ の仮定から、ある $`B' \lt B`$ と、その�
 
 ## 2. 崩壊前の順序
 
-整列順序 $`X`$ を取る。文字は自然数のデータと、空欄 $`\bot`$ または $`X`$ の元一つを組にしたものとする。データを先に比較し、同じなら $`\bot \lt x\quad(x \in X)`$ の順で比較する。
+### 有限反映の証明を付けた語
 
-$`T_h(X)`$ の元は次の有限語である。
-
-- 空語を含む。これが根 $`J_h`$ である。
-- 最初の文字のデータは任意の $`h`$ 層図式 $`D`$ の符号 $`\operatorname{Nat.pair}(w,e)`$ である。
-- 以降、直前の図式を $`D`$ とすると、次の文字のデータは $`\operatorname{Nat.pair}(\operatorname{code}(E),c)`$ で、$`\operatorname{Check}_h(D,E,c)`$ が成立する。
-- 各文字の空欄または $`X`$ の値は自由に選べる。証明の検査には影響しない。
-
-語は Kleene–Brouwer 順序で比較する。真の延長は元の語より小さく、それ以外は最初に違う文字で決める。文字の一致は構文で判定する。これは整列順序になる。実際、非空な語の集合で空語以外があれば、現れる最小の先頭文字を選び、その文字を持つ語の残りに同じ議論を行う。次の図式は必ず降下するので、1 節の整礎性による帰納法が使える。空語だけならそれが最小である。極小元の存在だけを求める場合は、文字の比較も極小元を持つ関係で十分である。
+$`\mathcal D_h`$ を 1 節の $`h`$ 層図式の集合とする。図式と証明書を文字に変換するため、Mathlib の `Nat.pair` を $`\pi`$ と書く。これは 1 節で辺の位置を決めた $`p`$ とは別の関数である。
 
 ```math
-F(X) = \left(\sum_{h \lt \omega} T_h(X)\right) + \{J_\omega\}.
+\pi(i,j)=
+\begin{cases}
+j^2+i & (i \lt j), \cr
+i^2+i+j & (j \le i),
+\end{cases}
+\qquad
+\operatorname{code}((w,e))=\pi(w,e).
 ```
 
-和では $`h`$ の小さい成分が先に来る。$`K(t)`$ を語に書き込まれた $`X`$ の元の有限集合とする。各根と最後の点では空集合である。
+整列順序 $`X`$ に、すべての元より小さい空欄 $`\bot`$ を付け加えたものを $`X_\bot`$ とする。1 文字は $`(d,x)\in\mathbb N\times X_\bot`$ である。$`d`$ は図式や証明書の符号、$`x`$ は自由に書き込める値である。
+
+$`T_h(X)`$ は空語 $`\varepsilon`$ と、次の条件を満たす長さ $`\ell\ge 1`$ の語 $`u=\langle(d_i,x_i)\rangle_{i\lt\ell}`$ の集合とする。ある図式列 $`D_0,\ldots,D_{\ell-1}\in\mathcal D_h`$ と証明書列 $`c_1,\ldots,c_{\ell-1}\in\mathbb N`$ が存在して、
+
+```math
+\begin{aligned}
+d_0 &= \operatorname{code}(D_0), \cr
+d_i &= \pi(\operatorname{code}(D_i),c_i)
+    && (1 \le i \lt \ell), \cr
+&\operatorname{Check}_h(D_{i-1},D_i,c_i)
+    && (1 \le i \lt \ell).
+\end{aligned}
+```
+
+つまり最初の文字が出発点を指定し、以降の各文字が有限反映による降下を 1 回ずつ証明する。書き込み $`x_i`$ は証明の検査に影響しない。
+
+### 語と根の順序
+
+文字は $`d`$ を先に、同じなら $`x`$ を比較する辞書式順序で並べる。語には Kleene–Brouwer 順序を入れる。$`a::u`$ は文字 $`a`$ を語 $`u`$ の先頭に付けたものとする。
+
+```math
+\begin{aligned}
+a::u &\lt_{\mathrm{KB}} \varepsilon, \cr
+a::u \lt_{\mathrm{KB}} b::v
+&\iff a \lt_{\mathrm{lex}} b
+ \lor (a=b \land u \lt_{\mathrm{KB}} v).
+\end{aligned}
+```
+
+空語より大きい語はない。特に語を真に延長すると順序は下がる。非空な語の集合から最小元を選ぶには、空語以外があれば最小の先頭文字を選び、その文字を持つ語の残りに同じ議論を適用する。最初の図式が決まると、以後は図式が真に降下するので、1 節の整礎性による帰納法が使える。空語だけならそれが最小である。
+
+各 $`T_h(X)`$ を $`h`$ の昇順につなぎ、最後に最大元 $`J_\omega`$ を付ける。
+
+```math
+\begin{aligned}
+F(X) &= \left(\sum_{h\lt\omega} T_h(X)\right)+\{J_\omega\},
+& J_h &= (h,\varepsilon), \cr
+(i,u)\lt_F(j,v) &\iff i\lt j\lor(i=j\land u\lt_{\mathrm{KB}}v),
+& (i,u)&\lt_F J_\omega .
+\end{aligned}
+```
 
 ## 3. 崩壊関数
 
-$`\Omega = \omega_1`$（最小の非可算順序数）とし、$`F(\Omega)`$ に沿った整礎再帰で定める。$`K(t) \lt b`$ は全要素が $`b`$ 未満の意味である。
+$`\Omega=\omega_1`$ を最小の非可算順序数とする。崩壊関数 $`\psi_{\mathrm{FR}}\colon F(\Omega)\to\Omega`$ の引数は、層数と語の組 $`(h,u)`$ または最大元 $`J_\omega`$ である。以下、$`\psi=\psi_{\mathrm{FR}}`$ と略す。
+
+### 書き込みから決まる下限
+
+引数 $`t`$ の**支持** $`K(t)`$ は、空欄を除いた書き込みの集合である。図式や証明書の符号は数えない。
 
 ```math
-\psi_{\mathrm{FR}}(t)
-= \min \left\{ b \lt \Omega \;\middle|\;
 \begin{aligned}
-& K(t) \lt b \ \land \cr
-& \forall s \lt t\,\bigl(K(s) \lt b \implies \psi_{\mathrm{FR}}(s) \lt b\bigr)
+K\bigl(h,\langle(d_i,x_i)\rangle_{i\lt\ell}\bigr)
+  &= \{x_i\mid i\lt\ell,\ x_i\ne\bot\}, \cr
+K(J_h)&=K(J_\omega)=\varnothing, \cr
+\operatorname{need}(t)&=\sup\{\xi+1\mid \xi\in K(t)\}.
 \end{aligned}
+```
+
+空集合の上限は 0 とする。例えば、書き込みが $`\bot,3,\omega`$ なら下限は $`\omega+1`$ である。$`K(t)\lt b`$ はすべての書き込みが $`b`$ 未満という意味で、$`\operatorname{need}(t)\le b`$ と同値である。
+
+### 有限反映の木に沿った再帰
+
+$`b\lt\Omega`$ に対し、$`T_i(b)`$ では空欄か $`b`$ 未満の順序数だけを書き込める。引数 $`t`$ より前にある語のうち、この制限を満たすものを $`S_t(b)`$ とする。
+
+```math
+\begin{aligned}
+S_{(h,u)}(b)
+  &= \{(i,v)\mid i\lt h,\ v\in T_i(b)\} \cr
+  &\quad{}\cup\{(h,v)\mid v\in T_h(b),\ v\lt_{\mathrm{KB}}u\}, \cr
+S_{J_\omega}(b)
+  &= \{(i,v)\mid i\lt\omega,\ v\in T_i(b)\}.
+\end{aligned}
+```
+
+**定義**　$`F(\Omega)`$ の順序に沿って、次の式で $`\psi_{\mathrm{FR}}(t)`$ を定める。
+
+```math
+\boxed{
+\psi_{\mathrm{FR}}(t)
+= \min\left\{ b\lt\Omega \;\middle|\;
+\begin{aligned}
+&\operatorname{need}(t)\le b \cr
+&{}\land \forall s\in S_t(b)\;\bigl(\psi_{\mathrm{FR}}(s)\lt b\bigr)
+\end{aligned}
+\right\}
+}
+```
+
+つまり、$`t`$ の書き込みをすべて超え、かつ $`b`$ 未満の値だけで書ける先行語の崩壊値もすべて超える、最小の $`b`$ を取る。右辺で参照するのは $`s\lt_F t`$ の値だけである。[FiniteReflection.lean](FiniteReflection.lean) の `FR.psiFR` は、上の $`F(\Omega)`$ と $`\operatorname{need}`$ を [Collapse.lean](Collapse.lean) の `Collapse.Data.psi` に与えたものである。
+
+特に $`J_\omega`$ では支持が空で、すべての有限層の語が対象になる。冒頭の等式で使う値は次の通りである。
+
+```math
+\psi_{\mathrm{FR}}(J_\omega)
+=\min\left\{b\lt\Omega \;\middle|\;
+\forall h\lt\omega\ \forall u\in T_h(b)\;
+\psi_{\mathrm{FR}}(h,u)\lt b
 \right\}.
 ```
 
-引数を順序数で書きたいときは、$`t`$ を $`F(\Omega)`$ における位置で同一視する。たとえば最初の文字に任意の可算順序数を入れられるため、既に $`J_0`$ の位置は $`\Omega`$ 以上である。
-
-**存在**　$`\operatorname{need}(t) = \sup \{x+1 \mid x \in K(t)\}`$ とする。空なら 0 である。$`b_0 = \operatorname{need}(t)`$ から始める。
+順序数そのものを引数とする書き方もできる。$`t`$ より前の部分の順序型を $`\alpha_t`$ とすれば、同じ関数は次のように表せる。
 
 ```math
-b_{n+1} = \sup \{ \psi_{\mathrm{FR}}(s)+1 \mid s \lt t,\ \operatorname{need}(s) \le b_n \}.
+\begin{aligned}
+\alpha_t &= \operatorname{otp}\bigl(\{s\in F(\Omega)\mid s\lt_F t\},\lt_F\bigr), \cr
+\widehat\psi_{\mathrm{FR}} &\colon \operatorname{otp}(F(\Omega))\to\Omega,
+&\widehat\psi_{\mathrm{FR}}(\alpha_t)&=\psi_{\mathrm{FR}}(t).
+\end{aligned}
 ```
 
-可算な $`b`$ に対し $`\operatorname{need}(s) \le b`$ の語は可算個しかない。自然数と $`b`$ 未満の値から作る有限語だからである。よって各段とその上限 $`B`$ は可算である。$`\operatorname{need}(s) \le B`$ なら、$`\operatorname{need}`$ は 0 または後続順序数なので、どこかの段で $`\operatorname{need}(s) \le b_n`$ となる。したがって $`B`$ は条件を満たす。任意の候補は帰納的に各段以上なので $`B`$ が最小値である。
+最初の文字に任意の可算順序数を書けるので、既に $`\alpha_{J_0}\ge\Omega`$ である。一方、崩壊値は次に示すように常に可算である。
 
-**根の極限**　以下 $`\psi`$ は $`\psi_{\mathrm{FR}}`$ を表す。根の支持は空なので $`\psi(J_h) \lt \psi(J_{h+1}) \lt \psi(J_\omega)`$ である。逆に $`b = \sup_{h \lt \omega} \psi(J_h)`$ と置く。$`s \lt J_\omega`$ かつ $`K(s) \lt b`$ なら、十分大きい $`h`$ で同時に $`s \lt J_h`$ かつ $`K(s) \lt \psi(J_h)`$ になる。ゆえに $`\psi(s) \lt \psi(J_h) \lt b`$。$`b`$ は最終点の候補だから $`\psi(J_\omega) = b`$ を得る。
+### 最小値の存在
+
+$`t`$ を固定し、先行語の崩壊値が定まっているとする。定義の最小値は次の反復でも得られる。
+
+```math
+\begin{aligned}
+b_0 &= \operatorname{need}(t), \cr
+b_{n+1} &= \sup\{\psi(s)+1\mid s\in S_t(b_n)\}, \cr
+\psi(t) &= \sup_{n\lt\omega} b_n.
+\end{aligned}
+```
+
+実際、可算な $`b`$ に対し $`S_t(b)`$ は可算である。自然数と $`b`$ 未満の値と空欄からなる有限語しか使わないからである。よって各段とその上限 $`B=\sup_{n\lt\omega}b_n`$ は可算である。
+
+$`s\in S_t(B)`$ とする。支持が有限なので $`\operatorname{need}(s)`$ は 0 または後続順序数である。従って $`\operatorname{need}(s)\le B`$ なら、ある $`n`$ で $`\operatorname{need}(s)\le b_n`$ となる。このとき $`\psi(s)\lt b_{n+1}\le B`$ なので、$`B`$ は定義の条件を満たす。逆に、条件を満たすどの $`b`$ に対しても帰納法で $`b_n\le b`$ が従う。よって $`B`$ が最小値である。
+
+### 根の極限
+
+根の支持は空なので $`\psi(J_h)\lt\psi(J_{h+1})\lt\psi(J_\omega)`$ である。逆に $`b=\sup_{h\lt\omega}\psi(J_h)`$ と置く。$`s\in S_{J_\omega}(b)`$ なら、十分大きい $`h`$ で同時に $`s\lt_F J_h`$ かつ $`K(s)\lt\psi(J_h)`$ になる。ゆえに $`\psi(s)\lt\psi(J_h)\lt b`$。$`b`$ は最終点の候補だから $`\psi(J_\omega)=b`$ を得る。
 
 ## 4. 有限の項による表記
 
 ### 小さな値
 
-$`h`$ が 0 のとき、最初のデータ 0 と 1 はそれぞれ $`\operatorname{Nat.pair}(0,0)`$ と $`\operatorname{Nat.pair}(0,1)`$ で、どちらも幅 0 の図式である。証明を始める仮定がなく $`B' \lt B`$ が出せないので、どちらの語も延長できない。データ $`d`$ と書き込み $`x`$ を持つ 1 文字の語を $`[d,x]`$ と書く。
+$`h`$ が 0 のとき、最初のデータ 0 と 1 はそれぞれ $`\operatorname{Nat.pair}(0,0)`$ と $`\operatorname{Nat.pair}(0,1)`$ で、どちらも幅 0 の図式である。証明を始める仮定がなく $`B' \lt B`$ が出せないので、どちらの語も延長できない。データ $`d`$ と書き込み $`x`$ を持つ 1 文字の語を、層数を省いて $`[d,x]`$ と書く。
 
 ```math
 \begin{aligned}
@@ -120,7 +224,17 @@ $`h`$ が 0 のとき、最初のデータ 0 と 1 はそれぞれ $`\operatorna
 \end{aligned}
 ```
 
-2 行目では $`x`$ 未満の $`y`$ に対する値が既に $`y+1`$ だとすると、$`x+1`$ が最小の候補になる。3 行目では、0 を含み、後続を取る操作で閉じた最小の順序数を求めている。
+2 行目では $`x`$ 未満の $`y`$ に対する値が既に $`y+1`$ だとすると、$`x+1`$ が最小の候補になる。3 行目を 3 節の反復で確かめる。$`t=[1,\bot]`$ とすると、$`t`$ に先行するのはデータ 0 の語だけである。空欄は $`b=0`$ のときも使える。
+
+```math
+\begin{aligned}
+S_t(b) &= \{[0,\bot]\}\cup\{[0,x]\mid x\lt b\}, \cr
+b_0 &= 0, \cr
+b_{n+1} &= \sup\bigl(\{1\}\cup\{x+2\mid x\lt b_n\}\bigr).
+\end{aligned}
+```
+
+従って $`b_n=n`$ となり、$`\psi([1,\bot])=\sup_{n\lt\omega}n=\omega`$ を得る。
 
 ### 項と比較
 
@@ -217,16 +331,41 @@ $`\rho_h(D) = \sup \{\rho_h(E)+1 \mid E \lt_h D\}`$ と置く。生成行列 $`M
 | --- | --- |
 | [Reflection.lean](Reflection.lean) | 標準モデルの全図式での整礎性 `step_wf`、任意のモデル内の極小元 `internalMinimum`、BM4 の位置の評価 `position_le`、$`\mathrm{z2Ordinal} \le \mathrm{height}`$ を示す `lower`、語の値でランクを抑える十分条件 `pathBound` |
 | [Collapse.lean](Collapse.lean) | 有限支持の上限と可算性の条件を持つ一般の整列順序での $`\psi`$ の定義、閉包と最小性、比較式、単射性、抜けがないこと、根の極限、語の極小元 `kb_min`、項の整礎性の帰納法 `terms_wf` |
+| [FiniteReflection.lean](FiniteReflection.lean) | 証明書と降下の対応 `step_iff`、具体的な $`F(\Omega)`$ の整礎性 `head_wf`、崩壊関数 `psiFR`、根の極限 `limit`、6 節の下界 `FR.lower` |
+| [Terms.lean](Terms.lean) | 有限項 $`\mathrm{OT}_h`$ と値の一意性、4 節の順序型の上下界 `root_lt_type` と `type_le_next`、全断片の上限 `sup_types`、残る条件との同値性 `equality_iff` |
+| [Compare.lean](Compare.lean) | 有限項の比較関数 `before` と、合法な項では比較結果が順序数の大小に一致すること `before_iff` |
 
-`Reflection.height` は 6 節の図式ランクの上限である。`Collapse.Data.psi` は 3 節の一般形である。これらの間をつなぐ具体的な語と項の実装、5 節の議論のモデル内での形式化、算術式と Hilbert 証明の構築、最終等式は未形式化である。`terms_wf` はメタ理論上の帰納法の検査であり、それ自体から二階算術での証明可能性は出ない。
+### 証明済みの評価
+
+`Reflection.height` を $`\delta`$ と書く。これは 6 節の図式ランクの上限である。`FR.lower`、`FR.limit`、`FR.sup_types` を合わせると次を得る。
+
+```math
+\begin{aligned}
+\lvert Z_2\rvert &\le \delta \le \psi_{\mathrm{FR}}(J_\omega) \cr
+&= \sup_{h \lt \omega} \psi_{\mathrm{FR}}(J_h) \cr
+&= \sup_{h \lt \omega} \operatorname{otp}(\mathrm{OT}_h).
+\end{aligned}
+```
+
+### 残る条件
+
+`FR.Covered h` とは、$`\mathrm{OT}_h`$ を順序を保って埋め込める `Z2BM4.Presentation` が一つあることをいう。`FR.equality_iff` で次の同値性を証明した。
+
+```math
+\lvert Z_2\rvert = \psi_{\mathrm{FR}}(J_\omega)
+\iff \forall h \in \mathbb N\,\operatorname{Covered}(h).
+```
+
+**右辺は未証明である。** 5 節の方針では、項と比較を自然数上の算術式で表し、その比較が再帰的であることを証明し、各 $`h`$ で最小元原理の Hilbert 証明を得る必要がある。
+
+`before` は構文だけで動く。入力が合法な項かどうかを判定する機能は含まない。現状の `FR.Check` と `FR.Names` は論理的な定義で、自然数の符号に対する実行可能な検査器は未形式化である。また、`Collapse.terms_wf` は Lean 上の帰納法であり、これだけでは $`Z_2`$ の各モデルの内部での整礎性は出ない。
 
 ### 再検査
 
 [apgoucher/z2_eq_bm4](https://github.com/apgoucher/z2_eq_bm4/tree/fd800eccc0d345f9d23dddbe86781d92c0de86b0) の上記リビジョンを隣のディレクトリに置き、同プロジェクトをビルドしておく。検査には同プロジェクトの Lean 4.33.0-rc1 と Mathlib を使った。このディレクトリから次を実行する。
 
 ```sh
-leanman check -C ../z2_eq_bm4 Collapse.lean
-leanman check -C ../z2_eq_bm4 Reflection.lean
+leanman build -C .
 ```
 
 ## 8. 既存の構成との関係

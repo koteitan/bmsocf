@@ -20,7 +20,7 @@ variable {H : Type*} [LinearOrder H] (D : Data H)
 def Closed (t : H) (f : ∀ s, s < t → SmallOrd) (b : O) : Prop :=
   D.need t ≤ b ∧ ∀ s (st : s < t), D.need s ≤ b → (f s st).val < b
 
-private theorem succSmall (a : SmallOrd) : Order.succ a.val < ω₁ := by
+theorem succSmall (a : SmallOrd) : Order.succ a.val < ω₁ := by
   have h : Order.IsSuccLimit (ω₁ : O) := by
     rw [← Cardinal.ord_aleph]
     exact Cardinal.isSuccLimit_ord (by simp)
@@ -153,22 +153,22 @@ def KB {L : Type*} (r : L → L → Prop) : List L → List L → Prop
   | a :: u, b :: v => r a b ∨ (a = b ∧ KB r u v)
 
 /-- Restrict to paths for which every letter decreases a state.
-A separate initial state can be adjoined above the diagrams. -/
-def Path {L S : Type*} (r : S → S → Prop) (read : L → S) (s : S) : List L → Prop
+The state determines how to read a letter, e.g. at the first position. -/
+def PathFrom {L S : Type*} (r : S → S → Prop) (read : S → L → S) (s : S) : List L → Prop
   | [] => True
-  | a :: u => r (read a) s ∧ Path r read (read a) u
+  | a :: u => r (read s a) s ∧ PathFrom r read (read s a) u
 
-theorem kb_min {L S : Type*} {r : S → S → Prop} {l : L → L → Prop}
-    (wr : WellFounded r) (wl : WellFounded l) (read : L → S) (s : S)
-    (P : Set (List L)) (ok : ∀ p ∈ P, Path r read s p) (ne : P.Nonempty) :
+theorem kb_min_from {L S : Type*} {r : S → S → Prop} {l : L → L → Prop}
+    (wr : WellFounded r) (wl : WellFounded l) (read : S → L → S) (s : S)
+    (P : Set (List L)) (ok : ∀ p ∈ P, PathFrom r read s p) (ne : P.Nonempty) :
     ∃ p ∈ P, ∀ q ∈ P, ¬KB l q p := by
   induction s using wr.induction generalizing P with
   | h s ih =>
     let A := {a | ∃ u, a :: u ∈ P}
     by_cases existsA : A.Nonempty
     · obtain ⟨a,⟨u,hu⟩,first⟩ := wl.has_min A existsA
-      have smaller : r (read a) s := (show _ ∧ _ from ok _ hu).1
-      obtain ⟨v,hv,least⟩ := ih (read a) smaller {v | a :: v ∈ P}
+      have smaller : r (read s a) s := (show _ ∧ _ from ok _ hu).1
+      obtain ⟨v,hv,least⟩ := ih (read s a) smaller {v | a :: v ∈ P}
         (fun v h => (show _ ∧ _ from ok _ h).2) ⟨u,hu⟩
       refine ⟨a :: v,hv,?_⟩
       rintro (_ | ⟨b,w⟩) h before
@@ -185,6 +185,16 @@ theorem kb_min {L S : Type*} {r : S → S → Prop} {l : L → L → Prop}
       rw [empty v hv]
       simp [KB]
 
+
+/-- The original interface when decoding is independent of the state. -/
+abbrev Path {L S : Type*} (r : S → S → Prop) (read : L → S) :=
+  PathFrom r (fun _ => read)
+
+theorem kb_min {L S : Type*} {r : S → S → Prop} {l : L → L → Prop}
+    (wr : WellFounded r) (wl : WellFounded l) (read : L → S) (s : S)
+    (P : Set (List L)) (ok : ∀ p ∈ P, Path r read s p) (ne : P.Nonempty) :
+    ∃ p ∈ P, ∀ q ∈ P, ¬KB l q p :=
+  kb_min_from wr wl (fun _ => read) s P ok ne
 
 /-- Abstract induction used in the upper bound. No linearity of the
 term comparison is needed. The premise 'preserves' concerns only heads
