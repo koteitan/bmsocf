@@ -1,6 +1,6 @@
 # BMS の有限反映から作る順序数崩壊関数
 
-次の等式を提案する。ここで FR は有限反映 (finite reflection) を表す。
+次の等式を Lean で証明した。ここで FR は有限反映 (finite reflection) を表す。
 
 ```math
 \lvert Z_2\rvert
@@ -10,7 +10,7 @@
 
 $`J_h`$ は $`h`$ 層の有限図式を反映させる木の根である。木を作るときに BMS の行列や展開規則は使わない。木の各点に可算順序数を自由に書き込んで大きな整列順序を作る。その順序を、書き込んだ値を参照しながら可算順序数に崩す。
 
-**Lean で証明済み**　$`\lvert Z_2\rvert \le \psi_{\mathrm{FR}}(J_\omega)`$ と、上の式の右側の等号。逆向きの不等式は 5 節の紙上の証明案である。7 節に形式化の範囲と残る条件を記す。
+**主定理**　[Upper.lean](Upper.lean) の `FR.upper` が上界、[FiniteReflection.lean](FiniteReflection.lean) の `FR.lower` が下界である。両者を合わせた `FR.equality` が最初の等号を、`FR.limit` が右の等号を与える。
 
 ここでの $`\lvert Z_2\rvert`$ は [Z2BM4.Presentation と z2Ordinal](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Comparison.lean) に従う。自然数上の再帰的な線形順序で、比較が算術式で与えられ、最小元原理に二階算術の Hilbert 証明があるものの順序型の上限である。下界には同プロジェクトの [z2_eq_bm4](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Equality.lean) を使う。
 
@@ -50,7 +50,7 @@ $`E \lt_h D`$ とは、$`D`$ の仮定から、ある $`B' \lt B`$ と、その�
 
 - 表や組の外側の符号には Mathlib の `Nat.pair` を右に入れ子にして使う。有限列は空列を 0、先頭 $`x`$ と残り $`\mathrm{xs}`$ を $`1 + \operatorname{Nat.pair}(x,\operatorname{code}(\mathrm{xs}))`$ とする。証明書全体は $`(n,\mathrm{pf},\mathrm{labels},b,\mathrm{rows})`$ の順に符号化する。$`\mathrm{rows}`$ は各行の数列を符号化した値の列である。各行は `Rule` の宣言順に 0 から番号を振り、数の引数を宣言順に並べる。要求は `Request` の 7 成分に展開する。長さの合わない表は棄却する。
 - 検査は原始再帰的である。$`\beta`$ は全域の関数で、各行の値は一意に読める。`Seen` はそれ以前の行の探索である。列の全称条件は指定された幅の走査で済む。規則の引数は表から読む。標準自然数では $`E \lt_h D \iff \exists c\,\operatorname{Check}_h(D,E,c)`$ となる。右向きには有限個の行それぞれに証人を付ければよい。
-- モデル内の算術式では $`\operatorname{Check}_h`$ に `Accepted` 自体も連言する。標準自然数での判定結果は変わらず、非標準モデルでも直ちに [transfer](https://github.com/apgoucher/z2_eq_bm4/blob/fd800eccc0d345f9d23dddbe86781d92c0de86b0/Z2BM4/Converse/CertificateTraceSound.lean) が使える。証明を探し続ける手続きは比較に含まれない。
+- 標準自然数では [Checker.lean](Checker.lean) の `verify_iff` が、数の検査 `verify` と `Check` の同値性を与える。非標準モデルでは 5 節の比較式に条件を付け、語を 1 文字読むごとに必要な `Accepted` が成立する場合に限って比較を使う。
 
 ### 整礎性の根拠
 
@@ -270,25 +270,55 @@ s \le J_h,\qquad K(s) \lt a,\qquad a \le \psi(s)
 
 左側は抜けがないことと根の項自身から出る。右側はすべての引数が $`J_{h+1}`$ より小さいことから、項の構造帰納法で出る。厳密に $`\psi(J_h)`$ 未満の初切片を得たい場合は、どの位置にも $`J_h`$ を許さず、すべての引数を $`J_h`$ 未満に制限すればよい。
 
-## 5. 上界を与える証明案
+## 5. 上界
 
-**外で $`h`$ を一つ固定する。** その $`\mathrm{OT}_h`$ の最小元原理が二階算術で証明できることを示す。全 $`h`$ について同時に理論内で証明するという主張は使わない。
+高さの上限 $`h`$ を外で一つ固定する。有限項 $`\mathrm{OT}_h`$ を自然数上の再帰的な線形順序に埋め込み、その順序の最小元原理に $`Z_2`$ の Hilbert 証明を与える。各 $`h`$ に別々の証明を作る。
 
-任意の Henkin モデル、すなわち集合変数の範囲が内包公理を満たすモデルの中で議論する。合法な有限項、比較、部分項、語の符号はすべて数で扱える。集合への言及は以下の整礎性の証明にのみ現れる。比較の線形性は標準モデルで 4 節から得ており、モデル内では極小元の存在だけを示せばよい。
+### 標準自然数上の符号と比較
 
-1. 比較を $`R`$ と書く。$`A`$ を「どの $`R`$ 帰納的集合にも入る項」の集合とする。集合 $`U`$ が $`R`$ 帰納的とは、$`x`$ より小さい項がすべて $`U`$ に入れば $`x`$ も入ることである。$`A`$ は全内包で存在する。$`A`$ 自身が帰納的であり、$`\{x \mid \forall y\,(y \mathrel{R} x \implies y \in A)\}`$ も帰納的なので、$`A`$ は下に閉じる。$`A`$ 上で $`R`$ は整礎である。実際、極小元のない非空部分集合があれば、その補集合が帰納的になって矛盾する。
-2. 直接の部分項が全部 $`A`$ に入る項に制限すると、引数の比較 $`\lt_F`$ は整礎である。文字の比較は自然数と空欄つきの $`A`$ の辞書式順序である。1 節の極小元原理と 2 節の語の議論を各層数に適用し、最後に有限和を取る。語の議論は「この図式から始まる残りの語の非空集合には極小元がある」という性質への整礎帰納法である。反例の図式集合も内包で作れる。
-3. その制限上で $`\lt_F`$ による帰納法を行い、$`y=P(v)`$ が $`A`$ に入ることを示す。すべての $`x \mathrel{R} y`$ が $`A`$ に入ればよい。ここで $`x`$ の構文サイズによる内側の帰納法を用いる。比較式の第 2 条件なら、$`x`$ は $`y`$ の直接の部分項か、その先行項なので $`A`$ に入る。第 1 条件なら、$`x`$ の直接の部分項はすべて $`y`$ より小さい。内側の帰納法でそれらは $`A`$ に入る。従って $`x`$ も制限に属し、外側の帰納法で $`A`$ に入る。
-4. あとは項のサイズの帰納法により全項が $`A`$ に入る。この議論は外から見て非標準の大きさの項にも適用できる。
+$`\pi`$ を Mathlib の `Nat.pair` とする。項の符号を $`E`$、語の符号を $`Q`$、空欄または項の符号を $`A`$ と書く。
 
-比較を自然数全体に拡張するには、非項の符号を先頭に自然数順で並べ、その後ろに項を置けばよい。符号は一意に復号・再符号化できるものを使い、項は有限木の前置記法で符号化する。判定と比較の再帰はサイズで制限できる。1 節の算術式のガードを含めても、標準自然数では再帰的な比較である。モデル内での再帰計算は、部分項対の比較表をサイズ順に作り、各行で比較式を満たすようにする。真偽が算術式で決まる各行の存在と一意性は数の帰納法で従う。
+```math
+\begin{aligned}
+E(P(i,u)) &= 1 + \pi(i,Q(u)), \cr
+Q([]) &= 0, \cr
+Q((n,a)::u) &= 1 + \pi(n,\pi(A(a),Q(u))), \cr
+A(\bot) &= 0, \qquad A(t)=E(t).
+\end{aligned}
+```
 
-従って各 $`h`$ で、この自然数上の算術式の最小元原理は全モデルで成り立つ。二ソート一階論理の完全性により Hilbert 証明がある。ここまでを合わせると
+$`E`$ は単射であり、合法な項の符号はちょうど `Codes.Active h` を満たす数である。項の比較、語の比較、語の全書き込みがある項より小さいかの検査を同時に行う。どの再帰呼出しでも入力の二つの符号の和が減る。そこで和の小さい順に計算した表を参照できる。1 節の証明書検査を含め、合法性と比較は原始再帰的である。
+
+合法な項以外の数を先頭に自然数順で置き、その後に合法な項の符号を 4 節の順序で並べる。この比較を $`R_h`$ とする。空欄を表す 0 はどの合法な項よりも小さい。語の途中では、残りの語に直前の図式の符号も添える。先頭か途中かで同じ数の読み方が変わるためである。
+
+### 算術式に付ける条件
+
+原始再帰的な関数と関係を算術式で表す。任意のモデルで関数の出力を一つに定めるため、出力候補があれば最小のものを選び、なければ 0 とする。標準自然数では元の関数と一致する。
+
+`Tables.termLaws` と `Tables.pathLaws` の連言を $`G_h`$ とする。これらは数だけを量化する。前者は部分項の符号が小さいこと、層数の上限、4 節の比較規則などを述べる。後者は各 $`i\le h`$ で、語の比較を先頭文字と残りの語に分けられること、図式が `Forward` を満たし次の図式への降下に `Accepted` があることなどを述べる。自然数上の順序を表す算術式を次のように選ぶ。
+
+```math
+\widehat R_h(x,y) \iff G_h \land R_h(x,y).
+```
+
+標準自然数で $`G_h`$ が成り立つことを `Codes.Fits.sound` で証明した。従ってこの式は標準自然数で再帰的な線形順序を表す。$`G_h`$ が偽のモデルでは比較は空になり、どの非空集合にも極小元がある。以下では $`G_h`$ が真のモデルを扱う。
+
+### モデル内での極小元
+
+任意の Henkin モデルを取る。以下の集合はすべてモデルの集合変数の範囲で取り、必要な集合の存在を内包公理で示す。$`R=R_h`$ と略す。
+
+1. $`A`$ を、極小元のないどの集合にも入らない数の集合とする。すなわち各元に同じ集合内の先行元がある集合をすべて除く。$`A`$ は下に閉じる。実際、$`y\,R\,x`$ で $`y`$ を含む反例集合があれば、そこに $`x`$ を加えても反例である。$`A`$ 上の $`R`$ は定義により整礎である。
+2. 直接の部分項がすべて $`A`$ に入る項に制限する。語の比較に極小元のない非空集合があれば、空語以外からデータの数と書き込みを順に最小にし、この先頭文字を持つ語だけを残す。先頭を取り除いた語の集合にも極小元はない。そこで、このような反例を持つ図式全体を内包で集める。1 節の極小図式を選ぶと、同じ操作でそこからさらに降下できて矛盾する。層数を先に最小にすれば、引数の比較にも極小元がある。
+3. $`A`$ に入らない数があれば、自然数順で最小のものを取ると、その直接の部分項はすべて $`A`$ に入る。そこで、この制限を満たし $`A`$ に入らないものの中で、引数が極小の $`y`$ を選ぶ。非項は引数の比較でも先頭に自然数順で置く。
+4. $`x\,R\,y`$ かつ $`x\notin A`$ となる $`x`$ を自然数順で最小に取る。比較式の第 2 条件なら $`A`$ の下方閉性に反する。第 1 条件なら $`x`$ の直接の部分項はすべて $`y`$ より小さく、符号も $`x`$ より小さいので $`A`$ に入る。従って $`x`$ 自身が $`y`$ の選び方に反する。非項の場合も先頭の自然数順から同じ矛盾が出る。
+
+これで各モデルで極小元の存在が従う。二ソート一階論理の完全性により `Tables.proof` が Hilbert 証明を与える。`FR.covered` は各断片をこの表示に埋め込む。4 節の結果と合わせると
 
 ```math
 \begin{aligned}
 \psi(J_h) &\lt \operatorname{otp}(\mathrm{OT}_h) \le \lvert Z_2\rvert, \cr
-\psi(J_\omega) &\le \lvert Z_2\rvert.
+\psi(J_\omega) &= \sup_{h\lt\omega}\operatorname{otp}(\mathrm{OT}_h)
+\le \lvert Z_2\rvert.
 \end{aligned}
 ```
 
@@ -332,33 +362,32 @@ $`\rho_h(D) = \sup \{\rho_h(E)+1 \mid E \lt_h D\}`$ と置く。生成行列 $`M
 | [Reflection.lean](Reflection.lean) | 標準モデルの全図式での整礎性 `step_wf`、任意のモデル内の極小元 `internalMinimum`、BM4 の位置の評価 `position_le`、$`\mathrm{z2Ordinal} \le \mathrm{height}`$ を示す `lower`、語の値でランクを抑える十分条件 `pathBound` |
 | [Collapse.lean](Collapse.lean) | 有限支持の上限と可算性の条件を持つ一般の整列順序での $`\psi`$ の定義、閉包と最小性、比較式、単射性、抜けがないこと、根の極限、語の極小元 `kb_min`、項の整礎性の帰納法 `terms_wf` |
 | [FiniteReflection.lean](FiniteReflection.lean) | 証明書と降下の対応 `step_iff`、具体的な $`F(\Omega)`$ の整礎性 `head_wf`、崩壊関数 `psiFR`、根の極限 `limit`、6 節の下界 `FR.lower` |
-| [Terms.lean](Terms.lean) | 有限項 $`\mathrm{OT}_h`$ と値の一意性、4 節の順序型の上下界 `root_lt_type` と `type_le_next`、全断片の上限 `sup_types`、残る条件との同値性 `equality_iff` |
+| [Terms.lean](Terms.lean) | 有限項 $`\mathrm{OT}_h`$ と値の一意性、4 節の順序型の上下界 `root_lt_type` と `type_le_next`、全断片の上限 `sup_types`、各断片の埋め込みから上界を得る `upper_of_covered` |
 | [Compare.lean](Compare.lean) | 有限項の比較関数 `before` と、合法な項では比較結果が順序数の大小に一致すること `before_iff` |
+| [Internal.lean](Internal.lean) | モデル内で図式から語へ、語から項へ極小元原理を移す `words`、`terms`、`minimum` |
+| [Arithmetic.lean](Arithmetic.lean) | 数の関数と条件を算術式で表し、各モデルでの解釈を証明 |
+| [Guard.lean](Guard.lean) | 条件つき比較の最小元原理 `guarded_minimum`、Hilbert 証明 `Tables.proof`、`Presentation` の構成 |
+| [Primitive.lean](Primitive.lean) | 原始再帰的な表の構成と算術式への変換 |
+| [Checker.lean](Checker.lean) | 11 規則の数による検査、証明書との同値性 `verify_iff`、原始再帰性 `verifyPR` |
+| [Codes.lean](Codes.lean) | 有限項の符号、合法性の両方向 `names_active` と `active_names`、比較の一致 `lt_iff` |
+| [Recursive.lean](Recursive.lean) | 数の符号での合法性と比較の原始再帰性 `activePR`、`ltPR`、`lexPR` |
+| [Upper.lean](Upper.lean) | 各断片の埋め込み `FR.covered`、上界 `FR.upper`、主定理 `FR.equality` |
 
-### 証明済みの評価
+### 主定理と帰結
 
-`Reflection.height` を $`\delta`$ と書く。これは 6 節の図式ランクの上限である。`FR.lower`、`FR.limit`、`FR.sup_types` を合わせると次を得る。
+`FR.equality`、`FR.roots_eq`、`FR.height_eq`、`FR.sup_types` により、6 節の図式ランクの上限 $`\delta`$ も含めて次が成り立つ。
 
 ```math
 \begin{aligned}
-\lvert Z_2\rvert &\le \delta \le \psi_{\mathrm{FR}}(J_\omega) \cr
+\lvert Z_2\rvert &= \delta = \psi_{\mathrm{FR}}(J_\omega) \cr
 &= \sup_{h \lt \omega} \psi_{\mathrm{FR}}(J_h) \cr
 &= \sup_{h \lt \omega} \operatorname{otp}(\mathrm{OT}_h).
 \end{aligned}
 ```
 
-### 残る条件
+さらに `FR.fragment_lt` により、個々の断片の順序型はすべて $`\lvert Z_2\rvert`$ 未満である。`#print axioms FR.equality` の出力は `propext`、`Classical.choice`、`Quot.sound` のみである。
 
-`FR.Covered h` とは、$`\mathrm{OT}_h`$ を順序を保って埋め込める `Z2BM4.Presentation` が一つあることをいう。`FR.equality_iff` で次の同値性を証明した。
-
-```math
-\lvert Z_2\rvert = \psi_{\mathrm{FR}}(J_\omega)
-\iff \forall h \in \mathbb N\,\operatorname{Covered}(h).
-```
-
-**右辺は未証明である。** 5 節の方針では、項と比較を自然数上の算術式で表し、その比較が再帰的であることを証明し、各 $`h`$ で最小元原理の Hilbert 証明を得る必要がある。
-
-`before` は構文だけで動く。入力が合法な項かどうかを判定する機能は含まない。現状の `FR.Check` と `FR.Names` は論理的な定義で、自然数の符号に対する実行可能な検査器は未形式化である。また、`Collapse.terms_wf` は Lean 上の帰納法であり、これだけでは $`Z_2`$ の各モデルの内部での整礎性は出ない。
+ここでの再帰性は Lean の `PrimrecRel` や `ComputablePred` による証明である。`Compare.lean` の `before` は直接実行できる。証明書の検査と合法性は命題として定義しており、検査用の実行ファイルは含めていない。
 
 ### 再検査
 

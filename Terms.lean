@@ -187,13 +187,21 @@ theorem sup_types : (⨆ H, orderType H) = (psiFR last).val := by
 
 open Z2BM4
 
-/-- The remaining proof-theoretic obligation, separately for each external H. -/
+/-- The embedding needed for a fixed H, constructed in Upper.lean. -/
 def Covered (H : ℕ) : Prop :=
   ∃ p : Presentation, Nonempty ((@Less H) ↪r p.lt)
 
 theorem type_lt_last (H : ℕ) : orderType H < (psiFR last).val :=
   lt_of_le_of_lt (type_le_next H)
     (blank_lt (s := root (H+1)) (need_node (H+1) [] (by trivial)) (node_lt_last ..))
+
+theorem upper_of_covered (cover : ∀ H, Covered H) : (psiFR last).val ≤ z2Ordinal := by
+  rw [← sup_types]
+  apply Ordinal.iSup_le
+  intro H
+  obtain ⟨p,hp⟩ := cover H
+  exact (Ordinal.type_le_iff'.mpr hp).trans
+    (Ordinal.le_iSup (fun q : Presentation => Ordinal.type q.lt) p)
 
 /-- No uniform proof for all heights in Z₂ is required. Each presentation
 may depend on H. The reverse implication uses the BM4 lower bound. -/
@@ -204,14 +212,7 @@ theorem equality_iff : z2Ordinal = (psiFR last).val ↔ ∀ H, Covered H := by
     rw [← eq,z2Ordinal] at lt
     obtain ⟨p,hp⟩ := Ordinal.lt_iSup_iff.mp lt
     exact ⟨p,Ordinal.type_le_iff'.mp hp.le⟩
-  · intro cover
-    refine le_antisymm FR.lower ?_
-    rw [← sup_types]
-    apply Ordinal.iSup_le
-    intro H
-    obtain ⟨p,hp⟩ := cover H
-    exact (Ordinal.type_le_iff'.mpr hp).trans
-      (Ordinal.le_iSup (fun q : Presentation => Ordinal.type q.lt) p)
+  · exact fun cover => le_antisymm FR.lower (upper_of_covered cover)
 
 end FR
 #print axioms FR.sup_types
