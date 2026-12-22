@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="ja" width="720" height="346" viewBox="0 0 720 346" role="img" aria-labelledby="title desc">
+  <title id="title">コピーの位置。X の 3 点と a の間に入る 3 点</title>
+  <desc id="desc">上段は左から X₀、X₁、X₂、a と一致する Y₀、Y₁、Y₂、b。a から b へ層 n の辺がある。下段では元の点をすべて残し、X₂ と a の間に Y′₀、Y′₁、Y′₂ を置く。縦の点線は上下で同じ点を表す。</desc>
+  <style>
+    text { text-anchor: middle; font: 16px "Noto Sans JP", "Yu Gothic", sans-serif; fill: #afbecf; }
+    .math { font: italic 25px "Times New Roman", "Liberation Serif", serif; fill: #ced8e4; }
+    .index { font-size: 16px; font-style: normal; }
+    .fixed { fill: #e1b779; }
+    .source { fill: #79b3f3; }
+    .copy { fill: #62cfb1; }
+    .point { fill: #ced8e4; }
+  </style>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path fill="#bea0ed" d="M0 0 L12 6 L0 12 Z"/>
+    </marker>
+    <g id="original">
+      <rect x="81" y="-20" width="154" height="76" rx="12" fill="#392f21"/>
+      <rect x="438" y="-20" width="201" height="76" rx="12" fill="#1b314d"/>
+      <circle cx="104" cy="0" r="8" class="fixed"/>
+      <circle cx="158" cy="0" r="8" class="fixed"/>
+      <circle cx="212" cy="0" r="8" class="fixed"/>
+      <text x="104" y="35" class="math fixed">X<tspan class="index" dy="6">0</tspan></text>
+      <text x="158" y="35" class="math fixed">X<tspan class="index" dy="6">1</tspan></text>
+      <text x="212" y="35" class="math fixed">X<tspan class="index" dy="6">2</tspan></text>
+      <circle cx="478" cy="0" r="8" class="source"/>
+      <circle cx="552" cy="0" r="8" class="source"/>
+      <circle cx="614" cy="0" r="8" class="source"/>
+      <text x="478" y="35" class="math source">a = Y<tspan class="index" dy="6">0</tspan></text>
+      <text x="552" y="35" class="math source">Y<tspan class="index" dy="6">1</tspan></text>
+      <text x="614" y="35" class="math source">Y<tspan class="index" dy="6">2</tspan></text>
+      <circle cx="680" cy="0" r="8" class="point"/>
+      <text x="680" y="35" class="math">b</text>
+    </g>
+  </defs>
+  <rect width="720" height="346" rx="12" fill="#111820"/>
+  <text x="158" y="47" class="math">P<tspan dy="6" font-size="17">n</tspan><tspan dy="-6">(a, b; X, Y)</tspan></text>
+  <text x="42" y="107">反映前</text>
+  <use xlink:href="#original" y="101"/>
+  <path d="M485 90 C520 27 638 27 673 90" stroke="#bea0ed" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <text x="579" y="30" style="fill:#bea0ed">層 n の辺</text>
+  <path d="M104 165 V225 M158 165 V225 M212 165 V225 M478 165 V225 M552 165 V225 M614 165 V225 M680 165 V225" stroke="#73869a" stroke-width="2" stroke-dasharray="3 5"/>
+  <text x="42" y="259">反映後</text>
+  <use xlink:href="#original" y="253"/>
+  <path d="M485 242 C520 179 638 179 673 242" stroke="#111820" stroke-width="10" fill="none"/>
+  <path d="M485 242 C520 179 638 179 673 242" stroke="#bea0ed" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <rect x="253" y="233" width="167" height="76" rx="12" fill="#153931"/>
+  <circle cx="278" cy="253" r="8" class="copy"/>
+  <circle cx="336" cy="253" r="8" class="copy"/>
+  <circle cx="394" cy="253" r="8" class="copy"/>
+  <text x="278" y="288" class="math copy">Y′<tspan class="index" dy="6">0</tspan></text>
+  <text x="336" y="288" class="math copy">Y′<tspan class="index" dy="6">1</tspan></text>
+  <text x="394" y="288" class="math copy">Y′<tspan class="index" dy="6">2</tspan></text>
+  <text x="158" y="333" class="fixed">固定した X</text>
+  <text x="336" y="333" class="copy">コピー Y′</text>
+  <text x="538" y="333" class="source">コピー元 Y</text>
+</svg>

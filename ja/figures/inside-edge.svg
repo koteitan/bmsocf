@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" width="720" height="205" viewBox="0 0 720 205" role="img" aria-labelledby="title desc">
+  <title id="title">Y の内部の順序と辺の保存</title>
+  <desc id="desc">Y₀、Y₁、Y₂ の順序がコピーでも保たれる。青い実線は Y₀ から Y₂ への辺。緑の破線は Y′₀ から Y′₂ への同じ層の辺。</desc>
+  <style>
+    text { text-anchor: middle; font: 16px "Noto Sans JP", "Yu Gothic", sans-serif; fill: #afbecf; }
+    .math { font: italic 25px "Times New Roman", "Liberation Serif", serif; fill: #ced8e4; }
+    .index { font-size: 16px; font-style: normal; }
+    .fixed { fill: #e1b779; }
+    .source { fill: #79b3f3; }
+    .copy { fill: #62cfb1; }
+    .point { fill: #ced8e4; }
+  </style>
+  <defs>
+    <marker id="given" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path fill="#79b3f3" d="M0 0 L12 6 L0 12 Z"/>
+    </marker>
+    <marker id="derived" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path fill="#62cfb1" d="M0 0 L12 6 L0 12 Z"/>
+    </marker>
+  </defs>
+  <rect width="720" height="205" rx="12" fill="#111820"/>
+  <g transform="translate(0 128)">
+    <rect x="81" y="-20" width="154" height="76" rx="12" fill="#392f21"/>
+    <rect x="438" y="-20" width="201" height="76" rx="12" fill="#1b314d"/>
+    <circle cx="104" cy="0" r="8" class="fixed"/>
+    <circle cx="158" cy="0" r="8" class="fixed"/>
+    <circle cx="212" cy="0" r="8" class="fixed"/>
+    <text x="104" y="35" class="math fixed">X<tspan class="index" dy="6">0</tspan></text>
+    <text x="158" y="35" class="math fixed">X<tspan class="index" dy="6">1</tspan></text>
+    <text x="212" y="35" class="math fixed">X<tspan class="index" dy="6">2</tspan></text>
+    <circle cx="478" cy="0" r="8" class="source"/>
+    <circle cx="552" cy="0" r="8" class="source"/>
+    <circle cx="614" cy="0" r="8" class="source"/>
+    <text x="478" y="35" class="math source">a = Y<tspan class="index" dy="6">0</tspan></text>
+    <text x="552" y="35" class="math source">Y<tspan class="index" dy="6">1</tspan></text>
+    <text x="614" y="35" class="math source">Y<tspan class="index" dy="6">2</tspan></text>
+    <circle cx="680" cy="0" r="8" class="point"/>
+    <text x="680" y="35" class="math">b</text>
+    <rect x="253" y="-20" width="167" height="76" rx="12" fill="#153931"/>
+    <circle cx="278" cy="0" r="8" class="copy"/>
+    <circle cx="336" cy="0" r="8" class="copy"/>
+    <circle cx="394" cy="0" r="8" class="copy"/>
+    <text x="278" y="35" class="math copy">Y′<tspan class="index" dy="6">0</tspan></text>
+    <text x="336" y="35" class="math copy">Y′<tspan class="index" dy="6">1</tspan></text>
+    <text x="394" y="35" class="math copy">Y′<tspan class="index" dy="6">2</tspan></text>
+  </g>
+  <path d="M483 116 C505 48 587 48 609 116" stroke="#79b3f3" stroke-width="3" fill="none" marker-end="url(#given)"/>
+  <path d="M283 116 C300 48 372 48 389 116" stroke="#62cfb1" stroke-width="3" stroke-dasharray="7 5" fill="none" marker-end="url(#derived)"/>
+  <text x="546" y="47" style="fill:#79b3f3">元の辺（層 k）</text>
+  <text x="336" y="47" style="fill:#62cfb1">結論（層 k）</text>
+</svg>
