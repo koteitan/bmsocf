@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" width="720" height="320" viewBox="0 0 720 320" role="img" aria-labelledby="title desc">
+  <title id="title">上界を B から a に下げる降下</title>
+  <desc id="desc">上段は D の初期辺と反映で得た辺。下段の E の 3 点に x、Y′₀、Y′₁ を対応させる。E の上界は a であり、元の上界 B より小さい。</desc>
+  <style>
+    text { text-anchor: middle; font: 16px "Noto Sans JP", "Yu Gothic", sans-serif; fill: #afbecf; }
+    .math { font: italic 26px "Times New Roman", "Liberation Serif", serif; fill: #ced8e4; }
+    .index { font-size: 17px; font-style: normal; }
+    .point { fill: #ced8e4; }
+    .bound { stroke: #899aae; stroke-width: 3; }
+    .initial { stroke: #79b3f3; stroke-width: 3; fill: none; marker-end: url(#arrow-initial); }
+    .upper { stroke: #bea0ed; stroke-width: 3; fill: none; marker-end: url(#arrow-upper); }
+    .derived { stroke: #62cfb1; stroke-width: 3; fill: none; marker-end: url(#arrow-derived); stroke-dasharray: 7 6; }
+  </style>
+  <defs>
+    <marker id="arrow-initial" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path fill="#79b3f3" d="M0 0 L12 6 L0 12 Z"/>
+    </marker>
+    <marker id="arrow-upper" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path fill="#bea0ed" d="M0 0 L12 6 L0 12 Z"/>
+    </marker>
+    <marker id="arrow-derived" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path fill="#62cfb1" d="M0 0 L12 6 L0 12 Z"/>
+    </marker>
+  </defs>
+  <rect width="720" height="320" rx="12" fill="#111820"/>
+  <rect x="89" y="83" width="266" height="207" fill="#152f30" rx="12"/>
+  <text x="52" y="113" class="math">D</text>
+  <circle cx="122" cy="105" r="8" class="point"/>
+  <text x="122" y="142" class="math">x</text>
+  <circle cx="422" cy="105" r="8" class="point"/>
+  <text x="422" y="142" class="math">a</text>
+  <circle cx="522" cy="105" r="8" class="point"/>
+  <text x="522" y="142" class="math">d</text>
+  <circle cx="622" cy="105" r="8" class="point"/>
+  <text x="622" y="142" class="math">b</text>
+  <path class="initial" d="M433 105 H509"/>
+  <path class="initial" d="M533 105 H609"/>
+  <path class="upper" d="M427 93 c32 -66 158 -66 190 0"/>
+  <text x="522" y="31" style="fill:#bea0ed">層 1</text>
+  <path class="derived" d="M133 105 H209"/>
+  <path class="derived" d="M233 105 H309"/>
+  <path class="derived" d="M333 105 H409"/>
+  <circle cx="222" cy="105" r="8" fill="#62cfb1"/>
+  <text x="222" y="142" class="math" style="fill:#62cfb1">Y′<tspan class="index" dy="6">0</tspan></text>
+  <circle cx="322" cy="105" r="8" fill="#62cfb1"/>
+  <text x="322" y="142" class="math" style="fill:#62cfb1">Y′<tspan class="index" dy="6">1</tspan></text>
+  <path class="initial" d="M127 93 c42 -66 248 -66 290 0"/>
+  <path class="bound" d="M680 80 v50"/>
+  <text x="680" y="158" class="math">B</text>
+  <path d="M122 161 V213" stroke="#729f9e" stroke-width="2" stroke-dasharray="3 5"/>
+  <circle cx="122" cy="235" r="8" class="point"/>
+  <text x="122" y="272" class="math">c′<tspan class="index" dy="6">0</tspan></text>
+  <path class="initial" d="M133 235 H209"/>
+  <path d="M222 161 V213" stroke="#729f9e" stroke-width="2" stroke-dasharray="3 5"/>
+  <circle cx="222" cy="235" r="8" class="point"/>
+  <text x="222" y="272" class="math">c′<tspan class="index" dy="6">1</tspan></text>
+  <path class="initial" d="M233 235 H309"/>
+  <path d="M322 161 V213" stroke="#729f9e" stroke-width="2" stroke-dasharray="3 5"/>
+  <circle cx="322" cy="235" r="8" class="point"/>
+  <text x="322" y="272" class="math">c′<tspan class="index" dy="6">2</tspan></text>
+  <text x="52" y="244" class="math">E</text>
+  <path d="M422 161 V202" stroke="#899aae" stroke-width="2" stroke-dasharray="3 5"/>
+  <path class="bound" d="M422 210 v50"/>
+  <text x="422" y="288" class="math">B′ = a</text>
+  <text x="272" y="31" style="fill:#79b3f3">層 0</text>
+  <text x="576" y="243" class="math">B′ &lt; B</text>
+</svg>

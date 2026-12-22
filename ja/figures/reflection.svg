@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" width="720" height="396" viewBox="0 0 720 396" role="img" aria-labelledby="title desc">
+  <title id="title">有限反映で 2 点をまとめてコピーする</title>
+  <desc id="desc">上段では x から a、d、b へ順に層 0 の辺があり、a から b へ層 1 の辺がある。下段で a と d のコピーを x と a の間に置く。新しい層 0 の辺を破線で示す。</desc>
+  <style>
+    text { text-anchor: middle; font: 16px "Noto Sans JP", "Yu Gothic", sans-serif; fill: #afbecf; }
+    .math { font: italic 26px "Times New Roman", "Liberation Serif", serif; fill: #ced8e4; }
+    .index { font-size: 17px; font-style: normal; }
+    .point { fill: #ced8e4; }
+    .bound { stroke: #899aae; stroke-width: 3; }
+    .initial { stroke: #79b3f3; stroke-width: 3; fill: none; marker-end: url(#arrow-initial); }
+    .upper { stroke: #bea0ed; stroke-width: 3; fill: none; marker-end: url(#arrow-upper); }
+    .derived { stroke: #62cfb1; stroke-width: 3; fill: none; marker-end: url(#arrow-derived); stroke-dasharray: 7 6; }
+  </style>
+  <defs>
+    <marker id="arrow-initial" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path fill="#79b3f3" d="M0 0 L12 6 L0 12 Z"/>
+    </marker>
+    <marker id="arrow-upper" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path fill="#bea0ed" d="M0 0 L12 6 L0 12 Z"/>
+    </marker>
+    <marker id="arrow-derived" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path fill="#62cfb1" d="M0 0 L12 6 L0 12 Z"/>
+    </marker>
+  </defs>
+  <rect width="720" height="396" rx="12" fill="#111820"/>
+  <rect x="389" y="85" width="166" height="79" fill="#1b314d" rx="12"/>
+  <text x="56" y="112">反映前</text>
+  <path class="initial" d="M133 106 H409"/>
+  <text x="272" y="92" style="fill:#79b3f3">層 0</text>
+  <circle cx="122" cy="106" r="8" class="point"/>
+  <text x="122" y="143" class="math">x</text>
+  <circle cx="422" cy="106" r="8" class="point"/>
+  <text x="422" y="143" class="math">a</text>
+  <circle cx="522" cy="106" r="8" class="point"/>
+  <text x="522" y="143" class="math">d</text>
+  <circle cx="622" cy="106" r="8" class="point"/>
+  <text x="622" y="143" class="math">b</text>
+  <path class="initial" d="M433 106 H509"/>
+  <path class="initial" d="M533 106 H609"/>
+  <path class="upper" d="M427 94 c32 -66 158 -66 190 0"/>
+  <text x="522" y="32" style="fill:#bea0ed">層 1</text>
+  <text x="472" y="190" style="fill:#79b3f3">コピー元 Y</text>
+  <path d="M24 207 H696" stroke="#344352" stroke-width="1.5"/>
+  <rect x="189" y="284" width="166" height="79" fill="#153931" rx="12"/>
+  <text x="56" y="311">反映後</text>
+  <circle cx="122" cy="305" r="8" class="point"/>
+  <text x="122" y="342" class="math">x</text>
+  <circle cx="422" cy="305" r="8" class="point"/>
+  <text x="422" y="342" class="math">a</text>
+  <circle cx="522" cy="305" r="8" class="point"/>
+  <text x="522" y="342" class="math">d</text>
+  <circle cx="622" cy="305" r="8" class="point"/>
+  <text x="622" y="342" class="math">b</text>
+  <path class="initial" d="M433 305 H509"/>
+  <path class="initial" d="M533 305 H609"/>
+  <path class="upper" d="M427 293 c32 -66 158 -66 190 0"/>
+  <text x="522" y="231" style="fill:#bea0ed">層 1</text>
+  <path class="derived" d="M133 305 H209"/>
+  <path class="derived" d="M233 305 H309"/>
+  <path class="derived" d="M333 305 H409"/>
+  <circle cx="222" cy="305" r="8" fill="#62cfb1"/>
+  <text x="222" y="342" class="math" style="fill:#62cfb1">Y′<tspan class="index" dy="6">0</tspan></text>
+  <circle cx="322" cy="305" r="8" fill="#62cfb1"/>
+  <text x="322" y="342" class="math" style="fill:#62cfb1">Y′<tspan class="index" dy="6">1</tspan></text>
+  <path class="initial" d="M127 293 c42 -66 248 -66 290 0"/>
+  <text x="272" y="231" style="fill:#79b3f3">層 0</text>
+  <text x="272" y="385" style="fill:#62cfb1">コピー Y′</text>
+</svg>

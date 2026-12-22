@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" width="720" height="212" viewBox="0 0 720 212" role="img" aria-labelledby="title desc">
+  <title id="title">層 0 の推移律</title>
+  <desc id="desc">2 本の実線が初期辺。両端を結ぶ破線は推移律で得た辺で、初期辺の集合は変わらない。</desc>
+  <style>
+    text { text-anchor: middle; font: 16px "Noto Sans JP", "Yu Gothic", sans-serif; fill: #afbecf; }
+    .math { font: italic 26px "Times New Roman", "Liberation Serif", serif; fill: #ced8e4; }
+    .index { font-size: 17px; font-style: normal; }
+    .point { fill: #ced8e4; }
+    .bound { stroke: #899aae; stroke-width: 3; }
+    .initial { stroke: #79b3f3; stroke-width: 3; fill: none; marker-end: url(#arrow-initial); }
+    .derived { stroke: #62cfb1; stroke-width: 3; fill: none; marker-end: url(#arrow-derived); stroke-dasharray: 7 6; }
+  </style>
+  <defs>
+    <marker id="arrow-initial" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path fill="#79b3f3" d="M0 0 L12 6 L0 12 Z"/>
+    </marker>
+    <marker id="arrow-derived" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path fill="#62cfb1" d="M0 0 L12 6 L0 12 Z"/>
+    </marker>
+  </defs>
+  <rect width="720" height="212" rx="12" fill="#111820"/>
+  <circle cx="138" cy="134" r="8" class="point"/>
+  <text x="138" y="171" class="math">c<tspan class="index" dy="6">0</tspan></text>
+  <path class="initial" d="M149 134 H307"/>
+  <text x="229" y="121" style="fill:#79b3f3">層 0</text>
+  <circle cx="320" cy="134" r="8" class="point"/>
+  <text x="320" y="171" class="math">c<tspan class="index" dy="6">1</tspan></text>
+  <path class="initial" d="M331 134 H489"/>
+  <text x="411" y="121" style="fill:#79b3f3">層 0</text>
+  <circle cx="502" cy="134" r="8" class="point"/>
+  <text x="502" y="171" class="math">c<tspan class="index" dy="6">2</tspan></text>
+  <path class="bound" d="M642 109 v50"/>
+  <text x="642" y="187" class="math">B</text>
+  <text x="642" y="97">上界</text>
+  <text x="52" y="143" class="math">D</text>
+  <path class="derived" d="M142 121 C180 26 460 26 498 121"/>
+  <text x="320" y="34" style="fill:#62cfb1">推移律で得た辺（層 0）</text>
+</svg>
