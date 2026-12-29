@@ -117,7 +117,7 @@ theorem names_cover (H : ℕ) (a : SmallOrd) (le : a ≤ psiFR (root H)) :
   | h a ih =>
     rcases le.eq_or_lt with rfl | lt
     · exact ⟨_,.app le_rfl .nil (by trivial)⟩
-    have z : data.need (root H) = 0 := need_node H [] (by trivial)
+    have z : data.need (root H) = 0 := need_node (v := 0) H [] (by trivial)
     obtain ⟨s,st,eq⟩ := data.noGap (root H) z a lt
     rcases cases_head s with rfl | ⟨i,p,ok,rfl⟩
     · exact (lt_asymm st (node_lt_last ..)).elim
@@ -193,7 +193,7 @@ def Covered (H : ℕ) : Prop :=
 
 theorem type_lt_last (H : ℕ) : orderType H < (psiFR last).val :=
   lt_of_le_of_lt (type_le_next H)
-    (blank_lt (s := root (H+1)) (need_node (H+1) [] (by trivial)) (node_lt_last ..))
+    (blank_lt (s := root (H+1)) (need_node (v := 0) (H+1) [] (by trivial)) (node_lt_last ..))
 
 theorem upper_of_covered (cover : ∀ H, Covered H) : (psiFR last).val ≤ z2Ordinal := by
   rw [← sup_types]

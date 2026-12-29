@@ -111,29 +111,31 @@ theorem step_iff {x y : Diagram h} : Step y x ↔ ∃ c, Check x y c := by
   · rintro ⟨_,n,p,l,b,_,_,t,e,_⟩
     exact ⟨n,p,l,b,t,e⟩
 
-abbrev Letter := ℕ ×ₗ WithBot SmallOrd
+variable {v : O}
+
+abbrev LetterAt (v : O) := ℕ ×ₗ WithBot (Below v)
 abbrev State (h : ℕ) := Option (Diagram h)
 
 def Valid : State h → ℕ → Diagram h → Prop
   | none, n, d => n = code d
   | some x, n, d => ∃ c, n = Nat.pair (code d) c ∧ Check x d c
 
-def read (s : State h) (a : Letter) : State h := by
+def read (s : State h) (a : LetterAt v) : State h := by
   classical
   exact if e : ∃ d, Valid s (ofLex a).1 d then some e.choose else none
 
-theorem read_eq {s : State h} {a : Letter} {d : Diagram h} (v : Valid s (ofLex a).1 d) :
+theorem read_eq {s : State h} {a : LetterAt v} {d : Diagram h} (valid : Valid s (ofLex a).1 d) :
     read s a = some d := by
-  have e : ∃ d, Valid s (ofLex a).1 d := ⟨d,v⟩
+  have e : ∃ d, Valid s (ofLex a).1 d := ⟨d,valid⟩
   rw [read,dif_pos e]
   congr 1
   have w := e.choose_spec
   generalize e.choose = y at *
   apply code_inj
   cases s with
-  | none => exact (show _ = code y from w).symm.trans v
+  | none => exact (show _ = code y from w).symm.trans valid
   | some x =>
-    obtain ⟨_,eq,_⟩ := v
+    obtain ⟨_,eq,_⟩ := valid
     obtain ⟨_,eq',_⟩ := w
     exact (Nat.pair_eq_pair.mp (eq'.symm.trans eq)).1
 
@@ -158,10 +160,10 @@ theorem down_wf (h : ℕ) : WellFounded (@Down h) := by
     · exact ok y
   · exact ok x
 
-abbrev Legal (s : State h) := PathFrom Down read s
+abbrev Legal (s : State h) := PathFrom Down (read (v := v)) s
 
 /-- Only a valid certificate permits a new letter. -/
-theorem legal_cons (s : State h) (a : Letter) (u : List Letter) :
+theorem legal_cons (s : State h) (a : LetterAt v) (u : List (LetterAt v)) :
     Legal s (a :: u) ↔ ∃ d, Valid s (ofLex a).1 d ∧ Legal (some d) u := by
   rw [Legal,PathFrom]
   constructor
@@ -183,43 +185,43 @@ theorem legal_cons (s : State h) (a : Letter) (u : List Letter) :
 
 /-- Dualize both the alphabet and the ordinary lexicographic list order.
 This reverses the prefix convention and preserves comparison at a split. -/
-abbrev Word := (List Letterᵒᵈ)ᵒᵈ
-def word (p : List Letter) : Word := toDual (p.map toDual)
-def letters (w : Word) : List Letter := (ofDual w).map ofDual
+abbrev WordAt (v : O) := (List (LetterAt v)ᵒᵈ)ᵒᵈ
+def word (p : List (LetterAt v)) : WordAt v := toDual (p.map toDual)
+def letters (w : WordAt v) : List (LetterAt v) := (ofDual w).map ofDual
 
-@[simp] theorem letters_word (p : List Letter) : letters (word p) = p := by
+@[simp] theorem letters_word (p : List (LetterAt v)) : letters (word p) = p := by
   simp [letters,word,List.map_map,Function.comp_def]
-@[simp] theorem word_letters (w : Word) : word (letters w) = w := by
+@[simp] theorem word_letters (w : WordAt v) : word (letters w) = w := by
   simp [letters,word,List.map_map,Function.comp_def]
 
-theorem word_lt (u v : List Letter) : word u < word v ↔ KB (· < ·) u v := by
-  change v.map toDual < u.map toDual ↔ _
-  induction u generalizing v with
+theorem word_lt (u w : List (LetterAt v)) : word u < word w ↔ KB (· < ·) u w := by
+  change w.map toDual < u.map toDual ↔ _
+  induction u generalizing w with
   | nil => simp [KB,List.not_lt_nil]
   | cons a u ih =>
-    cases v with
+    cases w with
     | nil => simp [KB,List.nil_lt_cons]
-    | cons b v =>
+    | cons b w =>
       simp only [List.map_cons,List.cons_lt_cons_iff,toDual_lt_toDual,
         toDual_inj,ih,KB]
       rw [eq_comm (a := b)]
 
-abbrev Raw := WithTop (ℕ ×ₗ Word)
-def raw (h : ℕ) (p : List Letter) : Raw := ↑(toLex (h,word p))
+abbrev RawAt (v : O) := WithTop (ℕ ×ₗ (WordAt v))
+def raw (h : ℕ) (p : List (LetterAt v)) : RawAt v := ↑(toLex (h,word p))
 
-def Good : Raw → Prop := WithTop.recTopCoe True
+def Good : RawAt v → Prop := WithTop.recTopCoe True
   (fun x => Legal (h := (ofLex x).1) none (letters (ofLex x).2))
 
-abbrev Head := {t : Raw // Good t}
+abbrev HeadAt (v : O) := {t : RawAt v // Good t}
 
-def node (h : ℕ) (p : List Letter) (ok : Legal (h := h) none p) : Head :=
+def node (h : ℕ) (p : List (LetterAt v)) (ok : Legal (h := h) none p) : HeadAt v :=
   ⟨raw h p,by simpa [Good,raw] using ok⟩
 
-def root (h : ℕ) : Head := node h [] (by trivial)
-def last : Head := ⟨⊤,trivial⟩
+def rootAt (v : O) (h : ℕ) : HeadAt v := node h [] (by trivial)
+def lastAt (v : O) : HeadAt v := ⟨⊤,trivial⟩
 
-theorem cases_head (t : Head) :
-    t = last ∨ ∃ h p ok, t = node h p ok := by
+theorem cases_head (t : HeadAt v) :
+    t = lastAt v ∨ ∃ h p ok, t = node h p ok := by
   obtain ⟨t,ht⟩ := t
   induction t using WithTop.recTopCoe with
   | top => exact .inl rfl
@@ -229,23 +231,23 @@ theorem cases_head (t : Head) :
     refine .inr ⟨h,p,ht,Subtype.ext ?_⟩
     simp [node,raw,h,p]
 
-theorem node_lt {i j : ℕ} {p q : List Letter} {hp hq} :
+theorem node_lt {i j : ℕ} {p q : List (LetterAt v)} {hp hq} :
     node i p hp < node j q hq ↔ i < j ∨ i = j ∧ KB (· < ·) p q := by
   change raw i p < raw j q ↔ _
   simp only [raw,WithTop.coe_lt_coe,Prod.Lex.toLex_lt_toLex,word_lt]
 
-theorem node_lt_last (h : ℕ) (p : List Letter) (ok) : node h p ok < last :=
+theorem node_lt_last (h : ℕ) (p : List (LetterAt v)) (ok) : node h p ok < lastAt v :=
   WithTop.coe_lt_top _
 
-instance head_wf : WellFoundedLT Head := by
+instance head_wf : WellFoundedLT (HeadAt v) := by
   constructor
   apply WellFounded.wellFounded_iff_has_min.mpr
   intro S ne
   let I := {i : ℕ | ∃ p ok, node i p ok ∈ S}
   by_cases hit : I.Nonempty
   · obtain ⟨i,⟨p,hp,inp⟩,hi⟩ := wellFounded_lt.has_min I hit
-    let P := {q : List Letter | ∃ ok, node i q ok ∈ S}
-    obtain ⟨q,⟨hq,inq⟩,lo⟩ := kb_min_from (down_wf i) (wellFounded_lt (α := Letter))
+    let P := {q : List (LetterAt v) | ∃ ok, node i q ok ∈ S}
+    obtain ⟨q,⟨hq,inq⟩,lo⟩ := kb_min_from (down_wf i) (wellFounded_lt (α := LetterAt v))
       read none P (fun _ h => h.choose) ⟨p,hp,inp⟩
     refine ⟨_,inq,fun y hy lt => ?_⟩
     rcases cases_head y with rfl | ⟨j,u,hu,rfl⟩
@@ -253,7 +255,7 @@ instance head_wf : WellFoundedLT Head := by
     rcases node_lt.mp lt with ji | ⟨rfl,less⟩
     · exact hi j ⟨u,hu,hy⟩ ji
     · exact lo u ⟨hu,hy⟩ less
-  · have eq (t) (ht : t ∈ S) : t = last := by
+  · have eq (t) (ht : t ∈ S) : t = lastAt v := by
       rcases cases_head t with e | ⟨j,u,hu,rfl⟩
       · exact e
       · exact (hit ⟨j,u,hu,ht⟩).elim
@@ -261,23 +263,23 @@ instance head_wf : WellFoundedLT Head := by
     exact ⟨_,ht,fun y hy => by rw [eq y hy,eq t ht]; exact lt_irrefl _⟩
 
 /-- A blank needs no parameter. A mark x requires a cut strictly above x. -/
-def weight : WithBot SmallOrd → O :=
+def weight : WithBot (Below v) → O :=
   WithBot.recBotCoe 0 (fun x => Order.succ x.val)
 
-def bound : List Letter → O
+def bound : List (LetterAt v) → O
   | [] => 0
   | a :: p => max (weight (ofLex a).2) (bound p)
 
-def needRaw : Raw → O :=
+def needRaw : RawAt v → O :=
   WithTop.recTopCoe 0 (fun x => bound (letters (ofLex x).2))
 
-@[simp] theorem need_node (h : ℕ) (p) (ok) : needRaw (node h p ok).val = bound p := by
+@[simp] theorem need_node (h : ℕ) (p : List (LetterAt v)) (ok) : needRaw (node h p ok).val = bound p := by
   simp [node,raw,needRaw]
 
-theorem bound_spec (p : List Letter) :
-    bound p < ω₁ ∧ (bound p = 0 ∨ ∃ x, bound p = Order.succ x) := by
+theorem bound_spec (p : List (LetterAt v)) :
+    bound p < ω_ (v + 1) ∧ (bound p = 0 ∨ ∃ x, bound p = Order.succ x) := by
   induction p with
-  | nil => exact ⟨Ordinal.omega_pos 1,.inl rfl⟩
+  | nil => exact ⟨Ordinal.omega_pos _,.inl rfl⟩
   | cons a p ih =>
     rw [bound]
     rcases le_total (weight (ofLex a).2) (bound p) with h | h
@@ -285,24 +287,24 @@ theorem bound_spec (p : List Letter) :
     rw [max_eq_left h]
     generalize (ofLex a).2 = b
     induction b using WithBot.recBotCoe with
-    | bot => exact ⟨Ordinal.omega_pos 1,.inl rfl⟩
+    | bot => exact ⟨Ordinal.omega_pos _,.inl rfl⟩
     | coe x => exact ⟨Data.succSmall x,.inr ⟨_,rfl⟩⟩
 
-theorem need_spec (t : Head) :
-    needRaw t.val < ω₁ ∧ (needRaw t.val = 0 ∨ ∃ x, needRaw t.val = Order.succ x) := by
+theorem need_spec (t : HeadAt v) :
+    needRaw t.val < ω_ (v + 1) ∧ (needRaw t.val = 0 ∨ ∃ x, needRaw t.val = Order.succ x) := by
   rcases cases_head t with rfl | ⟨i,p,hp,rfl⟩
-  · exact ⟨Ordinal.omega_pos 1,.inl rfl⟩
+  · exact ⟨Ordinal.omega_pos _,.inl rfl⟩
   · rw [need_node]
     exact bound_spec p
 
-abbrev Entry (b : SmallOrd) := ℕ × Option (Set.Iio b.val)
+abbrev Entry (b : Below v) := ℕ × Option (Set.Iio b.val)
 
-def widen (b : SmallOrd) (a : Entry b) : Letter :=
+def widen (b : Below v) (a : Entry b) : LetterAt v :=
   toLex (a.1,match a.2 with
     | none => ⊥
-    | some x => ↑(⟨x.val,lt_trans x.property b.property⟩ : SmallOrd))
+    | some x => ↑(⟨x.val,lt_trans x.property b.property⟩ : (Below v)))
 
-theorem narrow (b : SmallOrd) (p : List Letter) (le : bound p ≤ b.val) :
+theorem narrow (b : Below v) (p : List (LetterAt v)) (le : bound p ≤ b.val) :
     ∃ q : List (Entry b), q.map (widen b) = p := by
   induction p with
   | nil => exact ⟨[],rfl⟩
@@ -319,44 +321,78 @@ theorem narrow (b : SmallOrd) (p : List Letter) (le : bound p ≤ b.val) :
     | bot => exact ⟨((ofLex a).1,none),rfl⟩
     | coe x => exact ⟨((ofLex a).1,some ⟨x.val,Order.succ_le_iff.mp wa⟩),rfl⟩
 
-theorem sparse (b : SmallOrd) : Countable {t : Head // needRaw t.val ≤ b.val} := by
-  have hc : (Set.Iio b.val).Countable := by
-    rw [← Cardinal.le_aleph0_iff_set_countable,Cardinal.mk_Iio_ordinal,Cardinal.lift_le_aleph0]
-    obtain ⟨a,hb⟩ := b
-    rw [← Cardinal.ord_aleph,Cardinal.lt_ord,Cardinal.lt_aleph_one_iff] at hb
-    exact hb
-  letI := hc.to_subtype
-  let decode : Option (ℕ × List (Entry b)) → Raw
+/-- Below a cut, all heads are coded by finite lists over the cut. -/
+theorem sparseAt (b : Below v) :
+    Cardinal.lift.{0} #{t : HeadAt v // needRaw t.val ≤ b.val} <
+      Cardinal.lift.{1} (ℵ_ (v + 1)) := by
+  let κ := Cardinal.lift.{1} (ℵ_ v)
+  have inf : ℵ₀ ≤ κ := by
+    simpa only [lift_aleph0] using Cardinal.lift_le.{1}.mpr (aleph0_le_aleph v)
+  have cut : #(Set.Iio b.val) ≤ κ := by
+    rw [Cardinal.mk_Iio_ordinal]
+    apply Cardinal.lift_le.mpr
+    rw [← Order.lt_succ_iff, succ_aleph, ← lt_ord, ord_aleph]
+    exact b.property
+  have op {α : Type 1} (h : #α ≤ κ) : #(Option α) ≤ κ := by
+    rw [mk_option]
+    exact (add_le_add h (one_le_aleph0.trans inf)).trans_eq (add_eq_self inf)
+  have pair {α : Type 1} (h : #α ≤ κ) : #(ℕ × α) ≤ κ := by
+    rw [mk_prod, mk_nat, lift_aleph0, Cardinal.lift_uzero]
+    exact (mul_le_mul' inf h).trans_eq (mul_eq_self inf)
+  have lists : #(List (Entry b)) ≤ κ :=
+    (mk_list_le_max _).trans (max_le inf (pair (op cut)))
+  let decode : Option (ℕ × List (Entry b)) → RawAt v
     | none => ⊤
     | some (i,p) => raw i (p.map (widen b))
-  apply Set.countable_coe_iff.mpr
-  refine Set.Countable.mono ?_ ((Set.countable_range decode).preimage
-    (Subtype.val_injective (p := Good)))
-  intro t ht
-  change needRaw t.val ≤ b.val at ht
-  rcases cases_head t with rfl | ⟨i,p,hp,rfl⟩
-  · exact ⟨none,rfl⟩
-  · rw [need_node] at ht
-    obtain ⟨q,rfl⟩ := narrow b p ht
-    exact ⟨some (i,q),rfl⟩
+  let enc (t : {t : HeadAt v // needRaw t.val ≤ b.val}) : Set.range decode := by
+    refine ⟨t.val.val,?_⟩
+    obtain ⟨t,ht⟩ := t
+    rcases cases_head t with rfl | ⟨i,p,hp,rfl⟩
+    · exact ⟨none,rfl⟩
+    · rw [need_node] at ht
+      obtain ⟨q,rfl⟩ := narrow b p ht
+      exact ⟨some (i,q),rfl⟩
+  have inj : Function.Injective enc := fun _ _ e =>
+    Subtype.ext (Subtype.ext (congrArg (fun x : Set.range decode => x.val) e))
+  rw [Cardinal.lift_uzero, ← succ_aleph]
+  exact ((mk_le_of_injective inj).trans (mk_range_le.trans (op (pair lists)))).trans_lt
+    (Cardinal.lift_lt.mpr (Order.lt_succ _))
 
-def data : Data Head where
+def dataAt (v : O) : Data (HeadAt v) v where
   need t := needRaw t.val
   small t := (need_spec t).1
   shape t := (need_spec t).2
-  sparse := sparse
+  sparse := sparseAt
 
-def psiFR : Head → SmallOrd := data.psi
+def psiAt (v : O) : HeadAt v → Below v := (dataAt v).psi
 
-theorem limit : (psiFR last).val = ⨆ i, (psiFR (root i)).val := by
-  apply data.limit last rfl root (fun i => node_lt_last ..)
+theorem limitAt (v : O) :
+    (psiAt v (lastAt v)).val = ⨆ i, (psiAt v (rootAt v i)).val := by
+  apply (dataAt v).limit (lastAt v) rfl (rootAt v) (fun i => node_lt_last ..)
   · intro i
-    exact need_node i [] (by trivial)
+    exact need_node (v := v) i [] (by trivial)
   · exact fun i j ij => node_lt.mpr (.inl ij)
   · intro t lt
     rcases cases_head t with rfl | ⟨i,p,hp,rfl⟩
     · exact (lt_irrefl _ lt).elim
     · exact ⟨i+1,node_lt.mpr (.inl (Nat.lt_succ_self _))⟩
+
+/-- The original countable notation system is the level-zero instance. -/
+abbrev Letter := LetterAt 0
+abbrev Word := WordAt 0
+abbrev Raw := RawAt 0
+abbrev Head := HeadAt 0
+abbrev root := rootAt 0
+abbrev last := lastAt 0
+abbrev data := dataAt 0
+def psiFR : Head → SmallOrd := data.psi
+
+theorem sparse (b : SmallOrd) : Countable {t : Head // needRaw t.val ≤ b.val} := by
+  have h := sparseAt b
+  rw [Cardinal.lift_uzero, ← succ_aleph, Cardinal.lift_succ, Order.lt_succ_iff, aleph_zero, lift_aleph0] at h
+  exact mk_le_aleph0_iff.mp h
+
+theorem limit : (psiFR last).val = ⨆ i, (psiFR (root i)).val := limitAt 0
 
 theorem blank_lt {s t : Head} (z : data.need s = 0) (lt : s < t) :
     (psiFR s).val < (psiFR t).val :=

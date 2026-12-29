@@ -6,45 +6,70 @@ open Ordinal Cardinal
 noncomputable section
 namespace Collapse
 abbrev O := Ordinal.{0}
-abbrev SmallOrd := {a : O // a < ω₁}
+/-- Level zero keeps zero. Each higher level starts at its initial ordinal. -/
+def base (v : O) : O := if v = 0 then 0 else ω_ v
+abbrev Below (v : O) := {a : O // a < ω_ (v + 1)}
+abbrev SmallOrd := Below 0
 
-structure Data (H : Type*) [LinearOrder H] where
+@[simp] theorem base_zero : base 0 = 0 := if_pos rfl
+
+theorem base_lt (v : O) : base v < ω_ (v + 1) := by
+  unfold base
+  split
+  · exact Ordinal.omega_pos _
+  · exact Ordinal.omega_strictMono (Order.lt_succ _)
+
+universe u
+structure Data (H : Type u) [LinearOrder H] (v : O := 0) where
   need : H → O
-  small : ∀ t, need t < ω₁
+  small : ∀ t, need t < ω_ (v + 1)
   shape : ∀ t, need t = 0 ∨ ∃ a, need t = Order.succ a
-  sparse : ∀ b : SmallOrd, Countable {s // need s ≤ b.val}
+  sparse : ∀ b : Below v, Cardinal.lift.{0} #{s // need s ≤ b.val} <
+    Cardinal.lift.{u} (ℵ_ (v + 1))
 
 namespace Data
-variable {H : Type*} [LinearOrder H] (D : Data H)
+variable {v : O} {H : Type u} [LinearOrder H] (D : Data H v)
 
-def Closed (t : H) (f : ∀ s, s < t → SmallOrd) (b : O) : Prop :=
+def Closed (t : H) (f : ∀ s, s < t → Below v) (b : O) : Prop :=
   D.need t ≤ b ∧ ∀ s (st : s < t), D.need s ≤ b → (f s st).val < b
 
-theorem succSmall (a : SmallOrd) : Order.succ a.val < ω₁ := by
-  have h : Order.IsSuccLimit (ω₁ : O) := by
+theorem succSmall (a : Below v) : Order.succ a.val < ω_ (v + 1) := by
+  have h : Order.IsSuccLimit (ω_ (v + 1) : O) := by
     rw [← Cardinal.ord_aleph]
     exact Cardinal.isSuccLimit_ord (by simp)
   exact h.succ_lt a.property
 
-private theorem existsClosed (t : H) (f : ∀ s, s < t → SmallOrd) :
-    ∃ b : SmallOrd, D.Closed t f b.val := by
+private theorem levelSup {ι : Type*} {f : ι → O}
+    (h : Cardinal.lift.{0} #ι < Cardinal.lift (ℵ_ (v + 1)))
+    (hf : ∀ i, f i < ω_ (v + 1)) : (⨆ i, f i) < ω_ (v + 1) := by
+  apply Ordinal.lift_iSup_lt_of_lt_cof _ hf
+  rwa [← Ordinal.lift_cof, Cardinal.cof_omega_add_one]
+
+private theorem natSup {f : ℕ → O} (hf : ∀ n, f n < ω_ (v + 1)) :
+    (⨆ n, f n) < ω_ (v + 1) := by
+  apply levelSup _ hf
+  rw [Cardinal.lift_id, Cardinal.lift_id, Cardinal.mk_nat, ← Cardinal.succ_aleph]
+  exact Order.lt_succ_of_le (Cardinal.aleph0_le_aleph v)
+
+private theorem existsClosed (t : H) (f : ∀ s, s < t → Below v) :
+    ∃ b : Below v, base v ≤ b.val ∧ D.Closed t f b.val := by
   classical
-  let I (b : SmallOrd) := {s // D.need s ≤ b.val}
-  let F (b : SmallOrd) (s : I b) : O :=
+  let I (b : Below v) := {s // D.need s ≤ b.val}
+  let F (b : Below v) (s : I b) : O :=
     if h : s.val < t then Order.succ (f s.val h).val else 0
-  have smallF (b : SmallOrd) : (⨆ s, F b s) < ω₁ := by
-    letI : Countable (I b) := D.sparse b
-    apply Ordinal.iSup_lt_omega_one
+  have smallF (b : Below v) : (⨆ s, F b s) < ω_ (v + 1) := by
+    apply levelSup (D.sparse b)
     intro s
     unfold F
     split
     · exact succSmall _
-    · exact Ordinal.omega_pos 1
-  let next (b : SmallOrd) : SmallOrd := ⟨⨆ s, F b s, smallF b⟩
-  let u : ℕ → SmallOrd := Nat.rec ⟨D.need t,D.small t⟩ (fun _ b => next b)
+    · exact Ordinal.omega_pos _
+  let next (b : Below v) : Below v := ⟨⨆ s, F b s, smallF b⟩
+  let u : ℕ → Below v := Nat.rec ⟨max (base v) (D.need t),max_lt (base_lt v) (D.small t)⟩ (fun _ b => next b)
   let B := ⨆ n, (u n).val
-  refine ⟨⟨B,Ordinal.iSup_lt_omega_one (fun n => (u n).property)⟩,
-    Ordinal.le_iSup (fun n => (u n).val) 0, ?_⟩
+  refine ⟨⟨B,natSup (fun n => (u n).property)⟩,
+    (le_max_left _ _).trans (Ordinal.le_iSup (fun n => (u n).val) 0),
+    (le_max_right _ _).trans (Ordinal.le_iSup (fun n => (u n).val) 0), ?_⟩
   intro s st hs
   change D.need s ≤ B at hs
   have hit : ∃ n, D.need s ≤ (u n).val := by
@@ -54,31 +79,40 @@ private theorem existsClosed (t : H) (f : ∀ s, s < t → SmallOrd) :
     obtain ⟨n,hn⟩ := Ordinal.lt_iSup_iff.mp hs
     exact ⟨n,eq.symm ▸ Order.succ_le_iff.mpr hn⟩
   obtain ⟨n,hn⟩ := hit
-  letI : Countable (I (u n)) := D.sparse _
+  haveI : Small.{0} (I (u n)) := by
+    have h := D.sparse (u n)
+    rw [← Cardinal.lift_lt.{_, 1}, Cardinal.lift_lift, Cardinal.lift_lift] at h
+    exact Cardinal.small_iff_lift_mk_lt_univ.mpr (h.trans (Cardinal.lift_lt_univ' _))
   have below : F (u n) ⟨s,hn⟩ ≤ (u (n+1)).val :=
     Ordinal.le_iSup (F (u n)) ⟨s,hn⟩
   simp only [F,dif_pos st,Order.succ_le_iff] at below
   exact below.trans_le (Ordinal.le_iSup (fun n => (u n).val) (n+1))
 
-private def stage (t : H) (f : ∀ s, s < t → SmallOrd) : SmallOrd :=
-  wellFounded_lt.min {b | D.Closed t f b.val} (D.existsClosed t f)
+private def stage (t : H) (f : ∀ s, s < t → Below v) : Below v :=
+  wellFounded_lt.min {b | base v ≤ b.val ∧ D.Closed t f b.val} (D.existsClosed t f)
 
 variable [WellFoundedLT H]
 
-def psi (t : H) : SmallOrd :=
-  wellFounded_lt.fix (C := fun _ : H => SmallOrd) D.stage t
+def psi (t : H) : Below v :=
+  wellFounded_lt.fix (C := fun _ : H => Below v) D.stage t
 
-theorem closed (t : H) : D.Closed t (fun s _ => D.psi s) (D.psi t).val := by
+private theorem spec (t : H) : base v ≤ (D.psi t).val ∧ D.Closed t (fun s _ => D.psi s) (D.psi t).val := by
   unfold psi
   rw [WellFounded.fix_eq]
-  exact wellFounded_lt.min_mem {b : SmallOrd | D.Closed t (fun s _ => D.psi s) b.val} (D.existsClosed t _)
+  exact wellFounded_lt.min_mem {b : Below v | base v ≤ b.val ∧ D.Closed t (fun s _ => D.psi s) b.val} (D.existsClosed t _)
 
-theorem least (t : H) (b : SmallOrd) (ok : D.Closed t (fun s _ => D.psi s) b.val) :
+theorem above (t : H) : base v ≤ (D.psi t).val := (D.spec t).1
+
+theorem closed (t : H) : D.Closed t (fun s _ => D.psi s) (D.psi t).val :=
+  (D.spec t).2
+
+theorem leastAbove (t : H) (b : Below v) (hb : base v ≤ b.val)
+    (ok : D.Closed t (fun s _ => D.psi s) b.val) :
     D.psi t ≤ b := by
   unfold psi
   rw [WellFounded.fix_eq]
   exact le_of_not_gt (wellFounded_lt.not_lt_min
-    {c : SmallOrd | D.Closed t (fun s _ => D.psi s) c.val} (x := b) ok)
+    {c : Below v | base v ≤ c.val ∧ D.Closed t (fun s _ => D.psi s) c.val} (x := b) ⟨hb,ok⟩)
 
 theorem compare (s t : H) :
     D.psi s < D.psi t ↔
@@ -105,13 +139,14 @@ theorem injective : Function.Injective D.psi := by
     (fun h => h.resolve_right (fun gt => ne gt eq.symm))
 
 /-- Every ordinal below a support-free marker has an earlier name. -/
-theorem noGap (t : H) (zero : D.need t = 0) (a : SmallOrd) (lt : a < D.psi t) :
+theorem noGapAbove (t : H) (zero : D.need t = 0) (a : Below v)
+    (ha : base v ≤ a.val) (lt : a < D.psi t) :
     ∃ s, s < t ∧ D.psi s = a := by
   let S := {s | s ≤ t ∧ D.need s ≤ a.val ∧ a ≤ D.psi s}
   have ne : S.Nonempty := ⟨t,le_rfl,by rw [zero]; exact bot_le,lt.le⟩
   obtain ⟨s,⟨st,b,c⟩,leastS⟩ := wellFounded_lt.has_min S ne
   have eq : D.psi s = a := by
-    refine le_antisymm (D.least s a ⟨b,?_⟩) c
+    refine le_antisymm (D.leastAbove s a ha ⟨b,?_⟩) c
     intro r rs hr
     exact lt_of_not_ge (fun ge => leastS r ⟨rs.le.trans st,hr,ge⟩ rs)
   exact ⟨s,st.lt_of_ne (by rintro rfl; exact lt.ne eq.symm),eq⟩
@@ -121,13 +156,13 @@ theorem limit (top : H) (z : D.need top = 0) (r : ℕ → H)
     (hr : ∀ i, r i < top) (zr : ∀ i, D.need (r i) = 0)
     (mono : StrictMono r) (cof : ∀ s, s < top → ∃ i, s < r i) :
     (D.psi top).val = ⨆ i, (D.psi (r i)).val := by
-  let b : SmallOrd := ⟨⨆ i, (D.psi (r i)).val,
-    Ordinal.iSup_lt_omega_one (fun i => (D.psi (r i)).property)⟩
+  let b : Below v := ⟨⨆ i, (D.psi (r i)).val,
+    natSup (fun i => (D.psi (r i)).property)⟩
   have le (i) : (D.psi (r i)).val ≤ b.val :=
     Ordinal.le_iSup (fun i => (D.psi (r i)).val) i
   refine le_antisymm ?_ (Ordinal.iSup_le fun i =>
     ((D.closed top).2 _ (hr i) (by rw [zr]; exact bot_le)).le)
-  apply D.least top b
+  apply D.leastAbove top b ((D.above _).trans (le 0))
   refine ⟨by rw [z]; exact bot_le,?_⟩
   intro s st sb
   obtain ⟨i,si⟩ := cof s st
@@ -143,6 +178,13 @@ theorem limit (top : H) (z : D.need top = 0) (r : ℕ → H)
   have sn : s < r n := si.trans (mono (Nat.lt_succ_of_le (le_max_left i j)))
   have dn := (D.closed (r n)).2 _ jn (by rw [zr]; exact bot_le)
   exact ((D.closed (r n)).2 s sn (hj.trans dn.le)).trans_le (le n)
+
+
+theorem least (D : Data H 0) (t : H) (b : SmallOrd) (ok : D.Closed t (fun s _ => D.psi s) b.val) :
+    D.psi t ≤ b := D.leastAbove t b (by simp) ok
+
+theorem noGap (D : Data H 0) (t : H) (zero : D.need t = 0) (a : SmallOrd) (lt : a < D.psi t) :
+    ∃ s, s < t ∧ D.psi s = a := D.noGapAbove t zero a (by simp) lt
 
 end Data
 /-- Extensions precede their prefixes. Equal letters are compared by

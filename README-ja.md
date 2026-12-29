@@ -18,6 +18,7 @@ $`J_h`$ は $`h`$ 層の有限図式を反映させる木の根である。木�
 2. [上界](ja/02-upper.md) — 項の符号化と二階算術での最小元原理の証明
 3. [下界](ja/03-lower.md) — 有限図式のランクによる BM4 の位置の評価
 4. [BMS と BMSOCF の対応例](ja/04-example.md) — SRO までの拡張 Buchholz の ψ との対応と、SRO を超える 7 例
+5. [添字付きの崩壊関数](ja/05-indexed.md) — 最小の非可算順序数の表し方と、異なる添字を組み合わせた計算
 
 **主定理**　[Upper.lean](Upper.lean) の `FR.upper` が上界、[FiniteReflection.lean](FiniteReflection.lean) の `FR.lower` が下界である。両者を合わせた `FR.equality` が最初の等号を、`FR.limit` が右の等号を与える。
 

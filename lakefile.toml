@@ -7,4 +7,4 @@ path = "../z2_eq_bm4"
 
 [[lean_lib]]
 name = "FiniteReflection"
-roots = ["Collapse", "Reflection", "FiniteReflection", "Terms", "Compare", "Internal", "Arithmetic", "Guard", "Primitive", "Checker", "Codes", "Recursive", "Upper"]
+roots = ["Collapse", "Reflection", "FiniteReflection", "Indexed", "IndexedExamples", "Terms", "Compare", "Internal", "Arithmetic", "Guard", "Primitive", "Checker", "Codes", "Recursive", "Upper"]
